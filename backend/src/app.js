@@ -1,0 +1,34 @@
+import express from 'express'
+import cors from 'cors'
+import { config } from './config.js'
+import { query } from './db.js'
+import { rutAuth } from './routes/auth.js'
+import { rutPengaturan } from './routes/pengaturan.js'
+import { rutStok } from './routes/stok.js'
+import { rutTransaksi } from './routes/transaksi.js'
+import { rutRekap } from './routes/rekap.js'
+import { rutLog } from './routes/log.js'
+import { rutDemo } from './routes/demo.js'
+import { tidakDitemukan, penangkapError } from './middleware/error.js'
+
+export const app = express()
+
+app.use(cors({ origin: config.corsOrigin }))
+app.use(express.json({ limit: '100kb' }))
+
+// Cek server dan database hidup
+app.get('/api/kesehatan', async (req, res) => {
+  await query('SELECT 1')
+  res.json({ status: 'ok', waktu: new Date().toISOString() })
+})
+
+app.use('/api/auth', rutAuth)
+app.use('/api/pengaturan', rutPengaturan)
+app.use('/api/stok', rutStok)
+app.use('/api/transaksi', rutTransaksi)
+app.use('/api/rekap', rutRekap)
+app.use('/api/log', rutLog)
+app.use('/api/demo', rutDemo)
+
+app.use(tidakDitemukan)
+app.use(penangkapError)

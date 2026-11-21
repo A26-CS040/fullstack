@@ -1,0 +1,1 @@
+export const labelPeran = { owner: 'Owner', karyawan: 'Karyawan' }

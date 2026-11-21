@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>toko-emas-frontend</title>
+  </head>
+      <script>
+      // Terapkan mode malam sebelum halaman tampil (mencegah kedipan putih)
+      (function () {
+        try {
+          var t = localStorage.getItem('cahaya-alam-tema')
+          var gelap = t ? t === 'gelap' : window.matchMedia('(prefers-color-scheme: dark)').matches
+          if (gelap) document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

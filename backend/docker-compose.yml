@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: toko-emas-db
+    environment:
+      POSTGRES_USER: tokoemas
+      POSTGRES_PASSWORD: tokoemas_dev
+      POSTGRES_DB: tokoemas
+    ports:
+      - "5433:5432"
+    volumes:
+      - tokoemas_data:/var/lib/postgresql/data
+
+volumes:
+  tokoemas_data:
