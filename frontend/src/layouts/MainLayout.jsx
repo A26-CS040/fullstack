@@ -15,6 +15,7 @@ const halaman = {
   '/app/transaksi': ['Transaksi', 'Catat transaksi'],
   '/app/stok': ['Stok', 'Stok perhiasan'],
   '/app/laporan': ['Laporan', 'Laporan harian'],
+  '/app/cek-fisik': ['Cek Fisik', 'Cek fisik harian'],
   '/app/riwayat': ['Riwayat', 'Riwayat dan log aktivitas'],
   '/app/pengaturan': ['Pengaturan', 'Harga dan potongan'],
 }

@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { pool } from '../src/db.js'
 
 if (process.env.NODE_ENV === 'production') {
@@ -6,11 +6,17 @@ if (process.env.NODE_ENV === 'production') {
   process.exit(1)
 }
 
-const sql = await readFile(new URL('../sql/schema.sql', import.meta.url), 'utf8')
+const folder = new URL('../sql/', import.meta.url)
+const sql = await readFile(new URL('schema.sql', folder), 'utf8')
+const migrasi = (await readdir(folder)).filter((n) => /^migrasi-.*\.sql$/.test(n)).sort()
 
 try {
   await pool.query(sql)
   console.log('Skema database berhasil dibuat.')
+  for (const nama of migrasi) {
+    await pool.query(await readFile(new URL(nama, folder), 'utf8'))
+    console.log(`Migrasi diterapkan: ${nama}`)
+  }
 } catch (err) {
   console.error('Gagal membuat skema:', err.message)
   process.exitCode = 1

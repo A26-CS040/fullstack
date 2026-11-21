@@ -1,7 +1,7 @@
 -- Skema database Toko Emas Cahaya Alam (prototipe MVP).
 -- PERHATIAN: menjalankan file ini menghapus semua tabel lalu membuatnya lagi.
 
-DROP TABLE IF EXISTS log_aktivitas, transaksi, stok, pengaturan, pengguna CASCADE;
+DROP TABLE IF EXISTS cek_fisik, log_aktivitas, transaksi, stok, pengaturan, pengguna CASCADE;
 DROP SEQUENCE IF EXISTS stok_kode_seq;
 
 -- Penomoran kode stok: CA-0001, CA-0002, ...

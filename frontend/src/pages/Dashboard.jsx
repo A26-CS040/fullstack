@@ -7,6 +7,7 @@ import { useTransaksi } from '../context/TransaksiContext'
 import { useApiData } from '../hooks/useApiData'
 import { hariIniWIB, geserTeks } from '../utils/rekap'
 import { rupiah, gram, persenPerubahan } from '../utils/format'
+import KartuCekFisik from '../components/KartuCekFisik'
 
 export default function Dashboard() {
   const { daftar, isiDataContoh, resetData } = useTransaksi()
@@ -160,6 +161,7 @@ export default function Dashboard() {
       </div>
 
       {/* Baris 3: grafik */}
+      <KartuCekFisik />
       <GrafikArusKas />
 
       {owner && (

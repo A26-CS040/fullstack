@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard'
 import Transaksi from './pages/Transaksi'
 import Stok from './pages/Stok'
 import Laporan from './pages/Laporan'
+import CekFisik from './pages/CekFisik'
 import Riwayat from './pages/Riwayat'
 import Pengaturan from './pages/Pengaturan'
 
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="transaksi" element={<Transaksi />} />
         <Route path="stok" element={<Stok />} />
         <Route path="laporan" element={<Laporan />} />
+        <Route path="cek-fisik" element={<CekFisik />} />
         <Route path="riwayat" element={<Riwayat />} />
         <Route
           path="pengaturan"

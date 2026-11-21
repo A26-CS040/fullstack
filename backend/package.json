@@ -8,7 +8,9 @@
     "start": "node src/server.js",
     "db:init": "node scripts/db-init.js",
     "db:seed": "node scripts/seed.js",
-    "uji": "node scripts/uji-api.js"
+    "uji": "node scripts/uji-api.js",
+    "db:migrasi": "node scripts/db-migrasi.js",
+    "uji:cek": "node scripts/uji-cek-fisik.js"
   },
   "keywords": [],
   "author": "",
