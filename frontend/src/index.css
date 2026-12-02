@@ -28,6 +28,12 @@
 
   /* Latar halaman */
   --color-paper: #fafaf7;
+
+  /* Sudut lebih rapat: kartu 12px, tombol dan isian 8px, bagian kecil lebih kecil lagi */
+  --radius-2xl: 0.75rem;
+  --radius-xl: 0.5rem;
+  --radius-lg: 0.375rem;
+  --radius-md: 0.25rem;
 }
 
 /* ---------- Mode terang (bawaan) ---------- */
@@ -101,4 +107,14 @@ html {
 /* Tombol emas tetap bertulisan gelap supaya terbaca */
 .dark .bg-gold-500.text-ink-900 {
   color: #0b0b0d;
+}
+
+/* Scrollbar tipis untuk halaman dan tabel. Area menu sidebar memakai .scroll-tipis (di atas latar gelap). */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(138 138 132 / 0.55) transparent;
+}
+.scroll-tipis {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
 }

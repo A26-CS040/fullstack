@@ -4,7 +4,7 @@ import RequireAuth from './components/RequireAuth'
 import Landing from './pages/Landing'
 import Masuk from './pages/Masuk'
 import Dashboard from './pages/Dashboard'
-import Transaksi from './pages/Transaksi'
+import CatatTransaksi from './pages/CatatTransaksi'
 import Stok from './pages/Stok'
 import Laporan from './pages/Laporan'
 import CekFisik from './pages/CekFisik'
@@ -28,7 +28,12 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route path="transaksi" element={<Transaksi />} />
+        <Route path="penjualan" element={<CatatTransaksi jenis="penjualan" />} />
+        <Route path="buyback" element={<CatatTransaksi jenis="buyback" />} />
+        <Route path="kas-masuk" element={<CatatTransaksi jenis="kas_masuk" />} />
+        <Route path="kas-keluar" element={<CatatTransaksi jenis="kas_keluar" />} />
+        {/* Alamat lama, supaya penanda halaman yang tersimpan tetap berfungsi */}
+        <Route path="transaksi" element={<Navigate to="/app/penjualan" replace />} />
         <Route path="stok" element={<Stok />} />
         <Route path="laporan" element={<Laporan />} />
         <Route path="cek-fisik" element={<CekFisik />} />

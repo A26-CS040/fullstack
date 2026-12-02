@@ -6,6 +6,7 @@ import { useTransaksi } from '../context/TransaksiContext'
 import { useApiData } from '../hooks/useApiData'
 import { galatForm } from '../utils/galat'
 import { rupiah, gram } from '../utils/format'
+import InputRupiah from '../components/InputRupiah'
 
 const jumlahGram = (arr) => arr.reduce((a, s) => a + Math.round(s.berat * 100), 0) / 100
 
@@ -315,11 +316,7 @@ function FormCek() {
             error={error.kasFisik}
             hint="Hitung uang yang ada sekarang, lalu isi totalnya."
           >
-            <input
-              type="number" min="0" value={kas}
-              onChange={(e) => setKas(e.target.value)}
-              className={inputClass(error.kasFisik)}
-            />
+            <InputRupiah value={kas} onChange={(e) => setKas(e.target.value)} error={error.kasFisik} />
           </Field>
 
           {selisihKas !== null && (

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { ClipboardCheck } from 'lucide-react'
 import { useApiData } from '../hooks/useApiData'
 import { hariIniWIB } from '../utils/rekap'
 import { rupiah, gram } from '../utils/format'
@@ -13,31 +12,31 @@ export default function KartuCekFisik() {
   let isi = ''
 
   if (galat) {
+    ton = 'bahaya'
     judul = 'Status cek fisik tidak dapat dimuat'
     isi = galat
-    ton = 'bahaya'
   } else if (data && !terakhir) {
+    ton = 'peringatan'
     judul = 'Belum pernah cek fisik'
     isi = 'Hitung perhiasan dan uang di laci, lalu cocokkan dengan buku. Disarankan setiap hari.'
-    ton = 'peringatan'
   } else if (terakhir) {
     const tanggal = new Date(terakhir.waktu).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' })
     const jam = new Date(terakhir.waktu).toLocaleTimeString('id-ID', {
       timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit',
     })
-    const hariIni = tanggal === hariIniWIB()
 
-    if (!hariIni) {
+    if (tanggal !== hariIniWIB()) {
+      ton = 'peringatan'
       judul = 'Belum ada cek fisik hari ini'
       isi = `Cek terakhir ${new Date(terakhir.waktu).toLocaleDateString('id-ID', {
         timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long',
       })}: ${terakhir.cocok ? 'cocok' : 'ada selisih'}.`
-      ton = 'peringatan'
     } else if (terakhir.cocok) {
+      ton = 'baik'
       judul = `Cek fisik hari ini cocok (${jam} WIB)`
       isi = 'Kas dan seluruh perhiasan sesuai dengan buku.'
-      ton = 'baik'
     } else {
+      ton = 'bahaya'
       judul = `Cek fisik hari ini: ada selisih (${jam} WIB)`
       const bagian = []
       if (terakhir.selisihKas !== 0) {
@@ -49,7 +48,6 @@ export default function KartuCekFisik() {
         bagian.push(`${terakhir.hilangItem} perhiasan tidak ditemukan (${gram(terakhir.hilangGram)})`)
       }
       isi = bagian.join('; ')
-      ton = 'bahaya'
     }
   }
 
@@ -60,22 +58,27 @@ export default function KartuCekFisik() {
     bahaya: 'border-rose-200 bg-rose-50',
   }[ton]
 
+  const titik = {
+    netral: 'bg-ink-300',
+    baik: 'bg-emerald-600',
+    peringatan: 'bg-gold-500',
+    bahaya: 'bg-rose-600',
+  }[ton]
+
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${gaya}`}>
-      <div className="flex items-start gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-gold-600">
-          <ClipboardCheck size={20} />
-        </div>
+    <div className={`flex flex-wrap items-start justify-between gap-3 rounded-2xl border px-5 py-4 ${gaya}`}>
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${titik}`} />
         <div>
-          <p className="font-semibold">{judul}</p>
-          {isi && <p className="mt-0.5 text-sm text-ink-500">{isi}</p>}
+          <p className="text-sm font-semibold">{judul}</p>
+          {isi && <p className="mt-0.5 text-xs text-ink-500">{isi}</p>}
         </div>
       </div>
       <Link
         to="/app/cek-fisik"
-        className="rounded-full bg-ink-900 px-5 py-2.5 text-sm font-medium text-gold-300 transition hover:bg-ink-700"
+        className="shrink-0 text-sm font-medium underline-offset-4 hover:underline"
       >
-        Cek fisik sekarang
+        Cek fisik sekarang →
       </Link>
     </div>
   )

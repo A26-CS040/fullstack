@@ -9,6 +9,7 @@ import { rutTransaksi } from './routes/transaksi.js'
 import { rutRekap } from './routes/rekap.js'
 import { rutLog } from './routes/log.js'
 import { rutCekFisik } from './routes/cekFisik.js'
+import { rutAnalitik } from './routes/analitik.js'
 import { rutDemo } from './routes/demo.js'
 import { tidakDitemukan, penangkapError } from './middleware/error.js'
 
@@ -30,6 +31,7 @@ app.use('/api/transaksi', rutTransaksi)
 app.use('/api/rekap', rutRekap)
 app.use('/api/log', rutLog)
 app.use('/api/cek-fisik', rutCekFisik)
+app.use('/api/analitik', rutAnalitik)
 app.use('/api/demo', rutDemo)
 
 app.use(tidakDitemukan)

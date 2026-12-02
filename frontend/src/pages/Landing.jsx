@@ -1,212 +1,264 @@
 import { Link } from 'react-router-dom'
-import {
-  ShoppingBag, Repeat, Gem, FileText, History, Settings, ArrowRight, TrendingUp,
-} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import TombolTema from '../components/TombolTema'
-
-const fitur = [
-  {
-    ikon: ShoppingBag,
-    judul: 'Catat penjualan',
-    teks: 'Pilih perhiasan dari stok. Total termasuk ongkos bikin untuk barang baru terhitung otomatis.',
-  },
-  {
-    ikon: Repeat,
-    judul: 'Hitung buyback otomatis',
-    teks: 'Potongan standar per gram dan potongan tambahan untuk emas rusak atau bagian hilang langsung terhitung.',
-  },
-  {
-    ikon: Gem,
-    judul: 'Stok barang baru dan lama',
-    teks: 'Stok bertambah saat buyback dan berkurang saat penjualan, dengan kategori baru dan lama terpisah.',
-  },
-  {
-    ikon: FileText,
-    judul: 'Laporan harian otomatis',
-    teks: 'Saldo awal, uang masuk dan keluar, saldo akhir, serta mutasi stok tersusun sendiri untuk tiap tanggal.',
-  },
-  {
-    ikon: History,
-    judul: 'Riwayat dan log aktivitas',
-    teks: 'Semua transaksi bisa dicari dan disaring. Log mencatat siapa mengerjakan apa dan kapan.',
-  },
-  {
-    ikon: Settings,
-    judul: 'Harga mudah disesuaikan',
-    teks: 'Owner bisa mengubah harga per gram dan potongan buyback mengikuti standar pasar.',
-  },
-]
+import NavbarLanding from '../components/NavbarLanding'
+import banner from '../assets/banner-cahaya-alam.jpg'
+import Sparkline from '../components/Sparkline'
+import { fitur } from '../data/landing'
 
 const langkah = [
-  { no: '1', judul: 'Catat transaksi', teks: 'Isi form penjualan, buyback, atau kas dalam hitungan detik.' },
-  { no: '2', judul: 'Sistem menghitung', teks: 'Nominal, saldo kas, dan stok diperbarui otomatis tanpa hitung manual.' },
-  { no: '3', judul: 'Lihat laporan', teks: 'Buka laporan harian dan cocokkan dengan kondisi toko.' },
+  { judul: 'Catat transaksi', teks: 'Isi form penjualan, buyback, atau kas.' },
+  { judul: 'Aplikasi menghitung', teks: 'Nominal, saldo kas, dan stok diperbarui otomatis.' },
+  { judul: 'Cocokkan dengan toko', teks: 'Buka laporan harian, lalu lakukan cek fisik.' },
 ]
 
-function Navbar({ user }) {
-  return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-      <Link to="/" className="flex items-center gap-3">
-        <div className="grid size-10 place-items-center rounded-xl bg-gold-500 font-bold text-ink-900">
-          CA
-        </div>
-        <span className="font-semibold text-white">Cahaya Alam</span>
-      </Link>
+const anotasi = [
+  {
+    judul: 'Saldo kas',
+    teks: 'Dihitung otomatis dari semua penjualan, buyback, dan kas masuk dan keluar. Tidak perlu menjumlah di buku.',
+  },
+  {
+    judul: 'Stok tersedia',
+    teks: 'Dipisah antara barang baru dan lama. Bertambah saat buyback, berkurang saat penjualan.',
+  },
+  {
+    judul: 'Cek fisik',
+    teks: 'Hasil hitung perhiasan dan uang di laci dibandingkan dengan buku, supaya selisih terlihat.',
+  },
+]
 
-      <nav className="flex items-center gap-4 text-sm sm:gap-6">
-        <a href="#fitur" className="hidden text-ink-300 transition hover:text-white sm:block">Fitur</a>
-        <a href="#alur" className="hidden text-ink-300 transition hover:text-white sm:block">Cara kerja</a>
-        <TombolTema className="border-white/20 text-ink-300 hover:border-gold-300 hover:text-gold-300" />
-        <Link
-          to={user ? '/app' : '/masuk'}
-          className="rounded-xl bg-gold-500 px-5 py-2.5 font-semibold text-ink-900 transition hover:bg-gold-300"
-        >
-          {user ? 'Buka aplikasi' : 'Masuk'}
-        </Link>
-      </nav>
-    </header>
+const peran = [
+  {
+    judul: 'Owner',
+    teks: 'Mengatur harga dan potongan per kadar, melihat penanda transaksi yang perlu diperiksa, mencatat transaksi dan cek fisik, serta melihat laporan, riwayat, dan log aktivitas.',
+  },
+  {
+    judul: 'Karyawan',
+    teks: 'Mencatat penjualan, buyback, dan kas, melakukan cek fisik, serta melihat laporan dan riwayat. Tidak bisa mengubah pengaturan atau melihat penanda transaksi.',
+  },
+]
+
+// Angka dummy (juta rupiah): 7 hari terakhir. Selisih hari terakhir = 38,45 - 36,6 = 1,85 juta.
+const SALDO = [33.9, 34.8, 33.6, 35.2, 36.1, 36.6, 38.45]
+
+function Penanda({ n }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-5 shrink-0 place-items-center rounded-full bg-gold-500 text-[11px] font-bold text-ink-900"
+    >
+      {n}
+    </span>
   )
 }
 
-// Contoh tampilan (data dummy)
+// Contoh tampilan Dashboard dengan data dummy. Bukan tangkapan layar asli.
 function ContohTampilan() {
-  const batang = [40, 62, 48, 75, 58, 88, 70]
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-      <div className="rounded-2xl bg-ink-900 p-6">
-        <div className="flex items-center justify-between">
+    <div className="space-y-3" aria-label="Contoh tampilan Dashboard dengan data dummy">
+      <div className="rounded-2xl bg-ink-900 p-6 text-white">
+        <div className="flex items-center gap-2">
+          <Penanda n={1} />
           <p className="text-sm text-ink-300">Saldo kas hari ini</p>
-          <span className="inline-flex items-center gap-1 rounded-full bg-gold-500/15 px-2.5 py-1 text-xs font-medium text-gold-300">
-            <TrendingUp size={14} /> +9,2%
-          </span>
         </div>
-        <p className="mt-2 text-3xl font-semibold tracking-tight text-gold-300">Rp 38.450.000</p>
+        <p className="mt-2 text-4xl font-semibold tracking-tight text-gold-300 tabular-nums">
+          Rp 38.450.000
+        </p>
+        <p className="mt-1 text-sm text-ink-300">+ Rp 1.850.000 dari kemarin</p>
+        <Sparkline
+          data={SALDO}
+          label="Contoh grafik saldo kas 7 hari terakhir"
+          className="mt-4 h-12 w-full text-gold-300"
+        />
+        <p className="mt-1 text-xs text-ink-400">Saldo kas, 7 hari terakhir</p>
+      </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white/5 p-3">
-            <p className="text-xs text-ink-400">Uang masuk</p>
-            <p className="mt-1 font-semibold text-white">Rp 12.750.000</p>
-          </div>
-          <div className="rounded-xl bg-white/5 p-3">
-            <p className="text-xs text-ink-400">Uang keluar</p>
-            <p className="mt-1 font-semibold text-white">Rp 3.900.000</p>
-          </div>
+      <div className="grid divide-y divide-ink-100 rounded-2xl border border-ink-100 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-5">
+          <p className="text-sm text-ink-500">Penjualan hari ini</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">Rp 12.750.000</p>
+          <p className="mt-1 text-xs text-ink-500">4 transaksi</p>
         </div>
-
-        <div className="mt-5 flex h-24 items-end gap-2">
-          {batang.map((t, i) => (
-            <div key={i} className="flex-1 rounded-t-md bg-gold-500/80" style={{ height: `${t}%` }} />
-          ))}
+        <div className="p-5">
+          <p className="text-sm text-ink-500">Buyback hari ini</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">Rp 3.900.000</p>
+          <p className="mt-1 text-xs text-ink-500">2 transaksi</p>
+        </div>
+        <div className="p-5">
+          <div className="flex items-center gap-2">
+            <Penanda n={2} />
+            <p className="text-sm text-ink-500">Stok tersedia</p>
+          </div>
+          <p className="mt-1 text-xl font-semibold tabular-nums">128 item</p>
+          <p className="mt-1 text-xs text-ink-500">Baru 96 item · Lama 32 item</p>
         </div>
       </div>
-      <p className="mt-3 text-center text-xs text-ink-400">Contoh tampilan · data dummy</p>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
+        <Penanda n={3} />
+        <div>
+          <p className="text-sm font-semibold">Cek fisik hari ini cocok (09.15 WIB)</p>
+          <p className="mt-0.5 text-xs text-ink-500">Kas dan seluruh perhiasan sesuai dengan buku.</p>
+        </div>
+      </div>
+
+      <p className="text-center text-xs text-ink-500">Contoh tampilan · data dummy</p>
     </div>
   )
 }
 
 export default function Landing() {
   const { user } = useAuth()
+  const tujuan = user ? '/app' : '/masuk'
 
   return (
     <div className="bg-paper">
-      {/* Hero */}
+      <NavbarLanding user={user} />
+
+      {/* Hero: teks saja */}
       <section className="bg-ink-900">
-        <Navbar user={user} />
+        <div className="mx-auto max-w-6xl px-6 pb-20 pt-16 lg:pb-28 lg:pt-24">
+          <p className="text-sm text-gold-300">Toko Emas Cahaya Alam</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+            Tak perlu lagi hitung kas dan stok di buku.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg text-ink-300">
+            Aplikasi pembukuan untuk pemilik dan karyawan toko emas. Catat penjualan, buyback, dan kas
+            di satu tempat. Saldo kas, stok perhiasan, dan laporan harian terhitung otomatis.
+          </p>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-10 lg:grid-cols-2 lg:pb-28 lg:pt-16">
-          <div>
-            <span className="inline-block rounded-full bg-gold-500/15 px-3 py-1 text-xs font-medium text-gold-300">
-              Pembukuan digital untuk toko emas
-            </span>
-            <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
-              Tak perlu lagi hitung <span className="text-gold-300">kas dan stok</span> di buku.
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-ink-300">
-              Catat penjualan, buyback, dan kas di satu tempat. Saldo kas, stok perhiasan, dan
-              laporan harian terhitung otomatis sehingga selisih lebih mudah ditemukan.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to={user ? '/app' : '/masuk'}
-                className="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 font-semibold text-ink-900 transition hover:bg-gold-300"
-              >
-                {user ? 'Buka aplikasi' : 'Masuk ke aplikasi'} <ArrowRight size={18} />
-              </Link>
-              <a
-                href="#fitur"
-                className="rounded-xl border border-white/20 px-6 py-3 font-medium text-white transition hover:border-gold-300 hover:text-gold-300"
-              >
-                Lihat fitur
-              </a>
-            </div>
+                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link
+              to={tujuan}
+              className="rounded-xl bg-gold-500 px-6 py-3 font-semibold text-ink-900 transition hover:bg-gold-300"
+            >
+              {user ? 'Buka aplikasi' : 'Masuk ke aplikasi'}
+            </Link>
+            <a
+              href="#tampilan"
+              className="text-sm font-medium text-ink-300 underline-offset-4 transition hover:text-white hover:underline"
+            >
+              Lihat tampilan aplikasi →
+            </a>
           </div>
 
-          <ContohTampilan />
+          {/* Banner toko */}
+          <img
+            src={banner}
+            alt="Toko Emas Cahaya Alam: logo toko dan contoh perhiasan emas"
+            width="960"
+            height="366"
+            className="mt-12 h-auto w-full max-w-4xl rounded-2xl border border-white/10"
+          />
         </div>
       </section>
 
-      {/* Fitur */}
-      <section id="fitur" className="mx-auto max-w-6xl scroll-mt-4 px-6 py-20">
-        <p className="text-sm font-medium text-gold-600">Fitur</p>
-        <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight">
-          Semua yang dibutuhkan untuk pembukuan harian toko
-        </h2>
+      {/* Contoh tampilan dengan tiga anotasi */}
+      <section id="tampilan" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
+        <h2 className="max-w-xl text-3xl font-semibold tracking-tight">Satu layar untuk kas dan stok</h2>
+        <p className="mt-3 max-w-xl text-ink-500">
+          Dashboard menampilkan saldo kas lebih dulu, lalu angka pendukungnya.
+        </p>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {fitur.map(({ ikon: Ikon, judul, teks }) => (
-            <div key={judul} className="rounded-2xl border border-ink-100 bg-white p-6">
-              <div className="grid size-11 place-items-center rounded-xl bg-gold-50 text-gold-600">
-                <Ikon size={20} />
-              </div>
-              <h3 className="mt-5 font-semibold">{judul}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-500">{teks}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <div className="mt-10 grid gap-10 lg:grid-cols-5 lg:items-start">
+          <div className="lg:col-span-3">
+            <ContohTampilan />
+          </div>
 
-      {/* Cara kerja */}
-      <section id="alur" className="scroll-mt-4 bg-white py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <p className="text-sm font-medium text-gold-600">Cara kerja</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">Tiga langkah sederhana</h2>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {langkah.map((l) => (
-              <div key={l.no} className="rounded-2xl bg-paper p-6">
-                <div className="grid size-10 place-items-center rounded-full bg-ink-900 font-semibold text-gold-300">
-                  {l.no}
+          <ol className="space-y-7 lg:col-span-2">
+            {anotasi.map((a, i) => (
+              <li key={a.judul} className="flex gap-3">
+                <Penanda n={i + 1} />
+                <div>
+                  <p className="font-semibold">{a.judul}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-500">{a.teks}</p>
                 </div>
-                <h3 className="mt-4 font-semibold">{l.judul}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-500">{l.teks}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Fitur: daftar polos */}
+      <section id="fitur" className="scroll-mt-20 border-t border-ink-100 bg-white py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight">Yang dikerjakan aplikasi</h2>
+
+          <dl className="mt-10 grid sm:grid-cols-2 sm:gap-x-12">
+            {fitur.map((f) => (
+              <div key={f.id} id={`fitur-${f.id}`} className="scroll-mt-24 border-t border-ink-100 py-5">
+                <dt className="font-semibold">{f.judul}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-ink-500">{f.teks}</dd>
               </div>
             ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Cara kerja: tiga langkah teks biasa */}
+      <section id="cara-kerja" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
+        <h2 className="max-w-xl text-3xl font-semibold tracking-tight">Cara kerja</h2>
+
+        <ol className="mt-10 grid gap-8 md:grid-cols-3">
+          {langkah.map((l, i) => (
+            <li key={l.judul} className="border-t border-ink-100 pt-5">
+              <p className="text-sm text-ink-500">Langkah {i + 1}</p>
+              <p className="mt-1 font-semibold">{l.judul}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-500">{l.teks}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Peran pengguna dan tentang proyek */}
+      <section className="border-t border-ink-100 bg-white py-20">
+        <div className="mx-auto grid max-w-6xl gap-14 px-6 lg:grid-cols-2">
+          <div id="peran" className="scroll-mt-24">
+            <h2 className="text-3xl font-semibold tracking-tight">Peran pengguna</h2>
+            <dl className="mt-8">
+              {peran.map((p) => (
+                <div key={p.judul} className="border-t border-ink-100 py-5">
+                  <dt className="font-semibold">{p.judul}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-ink-500">{p.teks}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div id="tentang" className="scroll-mt-24">
+            <h2 className="text-3xl font-semibold tracking-tight">Tentang proyek</h2>
+            <div className="mt-8 space-y-4 border-t border-ink-100 pt-5 text-sm leading-relaxed text-ink-500">
+              <p>
+                Dibuat oleh Tim A26-CS040 sebagai proyek Capstone Asah 2026 (led by Dicoding, supported by
+                GoTo) untuk UMKM Toko Emas Cahaya Alam.
+              </p>
+              <p>
+                Berstatus prototipe (MVP) untuk demonstrasi dan validasi. Seluruh data yang tampil adalah
+                data dummy, dan aplikasi belum untuk operasional sehari-hari. Tidak ada integrasi payment
+                gateway.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Ajakan */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="rounded-3xl bg-ink-900 px-8 py-14 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-white">
-            Siap mencoba pembukuan digital?
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-ink-300">
-            Masuk dengan akun yang diberikan owner, lalu coba catat satu transaksi.
-          </p>
+      <section className="border-t border-ink-100">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-14">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">Coba catat satu transaksi.</h2>
+            <p className="mt-1 text-ink-500">Masuk dengan akun yang diberikan owner toko.</p>
+          </div>
           <Link
-            to={user ? '/app' : '/masuk'}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 font-semibold text-ink-900 transition hover:bg-gold-300"
+            to={tujuan}
+            className="rounded-xl bg-ink-900 px-6 py-3 font-semibold text-gold-300 transition hover:bg-ink-700"
           >
-            {user ? 'Buka aplikasi' : 'Masuk ke aplikasi'} <ArrowRight size={18} />
+            {user ? 'Buka aplikasi' : 'Masuk ke aplikasi'}
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-ink-100 py-8 text-center text-xs text-ink-400">
+      <footer className="border-t border-ink-100 py-8 text-center text-xs text-ink-500">
         <p>Toko Emas Cahaya Alam · Prototipe MVP, Capstone Asah 2026 · Tim A26-CS040</p>
         <p className="mt-1">Data yang ditampilkan adalah data dummy. Belum untuk operasional sehari-hari.</p>
       </footer>

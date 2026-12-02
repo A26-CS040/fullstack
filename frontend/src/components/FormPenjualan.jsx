@@ -5,6 +5,7 @@ import { usePengaturan } from '../context/PengaturanContext'
 import { hitungPenjualan } from '../utils/hitung'
 import { galatForm } from '../utils/galat'
 import { rupiah, gram } from '../utils/format'
+import InputRupiah from './InputRupiah'
 
 const awal = { stokId: '', harga: '', ongkos: '', noSurat: '' }
 const KOLOM = ['stokId', 'harga', 'ongkos', 'noSurat']
@@ -115,20 +116,12 @@ export default function FormPenjualan() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Harga per gram (Rp)" error={error.harga} hint="Bisa diubah mengikuti harga hari ini.">
-          <input
-            name="harga" type="number" min="0"
-            value={f.harga} onChange={ubah}
-            className={inputClass(error.harga)}
-          />
+          <InputRupiah name="harga" value={f.harga} onChange={ubah} error={error.harga} />
         </Field>
 
         {baru && (
           <Field label="Ongkos bikin per gram (Rp)" error={error.ongkos} hint="Hanya untuk barang baru.">
-            <input
-              name="ongkos" type="number" min="0"
-              value={f.ongkos} onChange={ubah}
-              className={inputClass(error.ongkos)}
-            />
+            <InputRupiah name="ongkos" value={f.ongkos} onChange={ubah} error={error.ongkos} />
           </Field>
         )}
       </div>

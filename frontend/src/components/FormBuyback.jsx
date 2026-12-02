@@ -6,6 +6,7 @@ import { usePengaturan } from '../context/PengaturanContext'
 import { hitungBuyback } from '../utils/hitung'
 import { galatForm } from '../utils/galat'
 import { rupiah } from '../utils/format'
+import InputRupiah from './InputRupiah'
 
 const KOLOM = [
   'nama', 'beratSurat', 'beratTimbang', 'hargaLama',
@@ -154,11 +155,7 @@ export default function FormBuyback() {
         </Field>
 
         <Field label="Harga barang lama per gram (Rp)" error={error.hargaLama}>
-          <input
-            name="hargaLama" type="number" min="0"
-            value={f.hargaLama} onChange={ubah}
-            className={inputClass(error.hargaLama)}
-          />
+          <InputRupiah name="hargaLama" value={f.hargaLama} onChange={ubah} error={error.hargaLama} />
         </Field>
 
         <Field
@@ -166,11 +163,7 @@ export default function FormBuyback() {
           error={error.potonganPerGram}
           hint="Mengikuti standar pasar, bisa berubah."
         >
-          <input
-            name="potonganPerGram" type="number" min="0"
-            value={f.potonganPerGram} onChange={ubah}
-            className={inputClass(error.potonganPerGram)}
-          />
+          <InputRupiah name="potonganPerGram" value={f.potonganPerGram} onChange={ubah} error={error.potonganPerGram} />
         </Field>
       </div>
 
@@ -179,11 +172,7 @@ export default function FormBuyback() {
         error={error.potonganTambahan}
         hint="Isi jika emas rusak atau ada bagian yang hilang."
       >
-        <input
-          name="potonganTambahan" type="number" min="0"
-          value={f.potonganTambahan} onChange={ubah}
-          className={inputClass(error.potonganTambahan)}
-        />
+        <InputRupiah name="potonganTambahan" value={f.potonganTambahan} onChange={ubah} error={error.potonganTambahan} />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">

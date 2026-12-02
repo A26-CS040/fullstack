@@ -1,13 +1,44 @@
 import { useState } from 'react'
-import { ShoppingBag, Repeat, Gem, TrendingUp, Sparkles } from 'lucide-react'
-import KartuRingkasan from '../components/KartuRingkasan'
+import { Sparkles } from 'lucide-react'
 import GrafikArusKas from '../components/GrafikArusKas'
+import KartuCekFisik from '../components/KartuCekFisik'
+import KartuPerluDiperiksa from '../components/KartuPerluDiperiksa'
+import Sparkline from '../components/Sparkline'
 import { useAuth } from '../context/AuthContext'
 import { useTransaksi } from '../context/TransaksiContext'
 import { useApiData } from '../hooks/useApiData'
 import { hariIniWIB, geserTeks } from '../utils/rekap'
-import { rupiah, gram, persenPerubahan } from '../utils/format'
-import KartuCekFisik from '../components/KartuCekFisik'
+import { rupiah, gram } from '../utils/format'
+
+// Selisih dibanding kemarin dalam rupiah. Netral: naik atau turun belum tentu baik atau buruk.
+const selisihKemarin = (sekarang, kemarin) => {
+  const d = sekarang - kemarin
+  if (d === 0) return 'sama dengan kemarin'
+  return `${d > 0 ? '+' : '−'} ${rupiah(Math.abs(d))} dari kemarin`
+}
+
+// Saldo akhir tiap hari, dihitung mundur dari saldo hari ini memakai arus kas bersih harian
+function deretSaldo(arus, saldoHariIni) {
+  if (!arus?.length) return []
+  const hasil = new Array(arus.length)
+  let saldo = saldoHariIni
+  for (let i = arus.length - 1; i >= 0; i--) {
+    hasil[i] = saldo
+    saldo -= arus[i].bersih
+  }
+  return hasil
+}
+
+function Angka({ judul, nilai, keterangan, tambahan }) {
+  return (
+    <div className="p-5">
+      <p className="text-sm text-ink-500">{judul}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{nilai}</p>
+      <p className="mt-1 text-xs text-ink-500">{keterangan}</p>
+      {tambahan}
+    </div>
+  )
+}
 
 export default function Dashboard() {
   const { daftar, isiDataContoh, resetData } = useTransaksi()
@@ -17,6 +48,7 @@ export default function Dashboard() {
   const hari = hariIniWIB()
   const { data: r, galat: galatHariIni } = useApiData(`/rekap?tanggal=${hari}`)
   const { data: k, galat: galatKemarin } = useApiData(`/rekap?tanggal=${geserTeks(hari, -1)}`)
+  const { data: arus } = useApiData('/rekap/arus-kas?hari=7')
 
   const [info, setInfo] = useState('')
 
@@ -46,19 +78,19 @@ export default function Dashboard() {
     )
   }
 
-  const persenSaldo = persenPerubahan(r.saldoAkhir, k.saldoAkhir)
+  const saldo = deretSaldo(arus, r.saldoAkhir)
   const stokAkhir = r.stok.akhir
   const porsiBaru = stokAkhir.gram > 0 ? (stokAkhir.baru.gram / stokAkhir.gram) * 100 : 0
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {info && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{info}</div>}
 
       {/* Banner saat belum ada transaksi */}
       {daftar.length === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gold-50 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gold-50 px-5 py-4">
           <p className="text-sm text-gold-700">
-            Belum ada transaksi. Catat transaksi di menu Transaksi
+            Belum ada transaksi. Catat lewat menu Penjualan, Buyback, atau Kas
             {owner ? ', atau isi data contoh 14 hari untuk melihat grafik.' : '.'}
           </p>
           {owner && (
@@ -72,96 +104,86 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Baris 1: saldo kas + stok */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="rounded-2xl bg-ink-900 p-7 text-white xl:col-span-2">
-          <div className="flex items-center justify-between">
+      {/* Angka utama: saldo kas */}
+      <section className="rounded-2xl bg-ink-900 p-6 text-white sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
             <p className="text-sm text-ink-300">Saldo kas hari ini</p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold-500/15 px-2.5 py-1 text-xs font-medium text-gold-300">
-              <TrendingUp size={14} />
-              {persenSaldo >= 0 ? '+' : ''}
-              {persenSaldo.toFixed(1)}% dari kemarin
-            </span>
+            <p className="mt-2 text-4xl font-semibold tracking-tight text-gold-300 tabular-nums sm:text-5xl">
+              {rupiah(r.saldoAkhir)}
+            </p>
+            <p className="mt-2 text-sm text-ink-300">
+              {selisihKemarin(r.saldoAkhir, k.saldoAkhir)} (kemarin {rupiah(k.saldoAkhir)})
+            </p>
           </div>
 
-          <p className="mt-3 text-4xl font-semibold tracking-tight text-gold-300">
-            {rupiah(r.saldoAkhir)}
-          </p>
-          <p className="mt-1 text-sm text-ink-400">Saldo kemarin {rupiah(k.saldoAkhir)}</p>
-
-          <div className="mt-7 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-white/5 p-4">
-              <p className="text-xs text-ink-400">Uang masuk hari ini</p>
-              <p className="mt-1 text-lg font-semibold">{rupiah(r.masuk)}</p>
+          {saldo.length > 1 && (
+            <div className="w-full sm:w-64">
+              <Sparkline
+                data={saldo}
+                label={`Saldo kas 7 hari terakhir, dari ${rupiah(saldo[0])} menjadi ${rupiah(saldo[saldo.length - 1])}`}
+                className="h-14 w-full text-gold-300"
+              />
+              <p className="mt-1 text-xs text-ink-400">Saldo kas, 7 hari terakhir</p>
             </div>
-            <div className="rounded-xl bg-white/5 p-4">
-              <p className="text-xs text-ink-400">Uang keluar hari ini</p>
-              <p className="mt-1 text-lg font-semibold">{rupiah(r.keluar)}</p>
-            </div>
-          </div>
+          )}
         </div>
 
-        <div className="rounded-2xl border border-ink-100 bg-white p-6">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl bg-gold-50 text-gold-600">
-              <Gem size={20} />
-            </div>
-            <div>
-              <p className="text-sm text-ink-500">Total stok perhiasan</p>
-              <p className="text-2xl font-semibold tracking-tight">{stokAkhir.item} item</p>
-            </div>
+        <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-white/10 pt-5">
+          <div>
+            <dt className="text-xs text-ink-400">Uang masuk hari ini</dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">{rupiah(r.masuk)}</dd>
           </div>
-
-          <p className="mt-4 text-sm text-ink-500">Berat total {gram(stokAkhir.gram)}</p>
-
-          <div className="mt-5 flex h-2.5 overflow-hidden rounded-full bg-ink-100">
-            <div className="bg-gold-500" style={{ width: `${porsiBaru}%` }} />
-            <div className="bg-ink-800" style={{ width: `${stokAkhir.gram > 0 ? 100 - porsiBaru : 0}%` }} />
+          <div>
+            <dt className="text-xs text-ink-400">Uang keluar hari ini</dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">{rupiah(r.keluar)}</dd>
           </div>
+        </dl>
+      </section>
 
-          <div className="mt-4 space-y-2 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-ink-700">
-                <span className="size-2.5 rounded-full bg-gold-500" /> Barang baru
-              </span>
-              <span className="font-medium">
-                {stokAkhir.baru.item} item · {gram(stokAkhir.baru.gram)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-ink-700">
-                <span className="size-2.5 rounded-full bg-ink-800" /> Barang lama
-              </span>
-              <span className="font-medium">
-                {stokAkhir.lama.item} item · {gram(stokAkhir.lama.gram)}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Baris 2: penjualan + buyback */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <KartuRingkasan
+      {/* Angka sekunder: satu baris, tanpa ikon */}
+      <section className="grid divide-y divide-ink-100 rounded-2xl border border-ink-100 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <Angka
           judul="Penjualan hari ini"
           nilai={rupiah(r.penjualan.total)}
-          keterangan={`${r.penjualan.jumlah} transaksi`}
-          ikon={ShoppingBag}
-          sekarang={r.penjualan.total}
-          kemarin={k.penjualan.total}
+          keterangan={`${r.penjualan.jumlah} transaksi · ${selisihKemarin(r.penjualan.total, k.penjualan.total)}`}
         />
-        <KartuRingkasan
+        <Angka
           judul="Buyback hari ini"
           nilai={rupiah(r.buyback.total)}
-          keterangan={`${r.buyback.jumlah} transaksi`}
-          ikon={Repeat}
-          sekarang={r.buyback.total}
-          kemarin={k.buyback.total}
+          keterangan={`${r.buyback.jumlah} transaksi · ${selisihKemarin(r.buyback.total, k.buyback.total)}`}
         />
+        <Angka
+          judul="Stok tersedia"
+          nilai={`${stokAkhir.item} item`}
+          keterangan={`Berat total ${gram(stokAkhir.gram)}`}
+          tambahan={
+            <div className="mt-3">
+              <div className="flex h-1.5 overflow-hidden rounded-full bg-ink-100">
+                <div className="bg-gold-500" style={{ width: `${porsiBaru}%` }} />
+                <div className="bg-ink-800" style={{ width: `${stokAkhir.gram > 0 ? 100 - porsiBaru : 0}%` }} />
+              </div>
+              <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-ink-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-gold-500" />
+                  Baru {stokAkhir.baru.item} item
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-ink-800" />
+                  Lama {stokAkhir.lama.item} item
+                </span>
+              </p>
+            </div>
+          }
+        />
+      </section>
+
+      {/* Status: cek fisik dan transaksi yang perlu diperiksa */}
+      <div className={`grid gap-4 ${owner ? 'lg:grid-cols-2' : ''}`}>
+        <KartuCekFisik />
+        {owner && <KartuPerluDiperiksa />}
       </div>
 
-      {/* Baris 3: grafik */}
-      <KartuCekFisik />
       <GrafikArusKas />
 
       {owner && (

@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import Field, { inputClass } from '../components/Field'
 import { LayarMemuat } from '../components/Memuat'
+import { LogoPenuh } from '../components/Logo'
 import { useAuth } from '../context/AuthContext'
 
 export default function Masuk() {
@@ -44,11 +45,8 @@ export default function Masuk() {
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* Sisi kiri: merek */}
       <div className="hidden flex-col justify-between bg-ink-900 p-12 text-white lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-gold-500 font-bold text-ink-900">
-            CA
-          </div>
-          <span className="font-semibold">Cahaya Alam</span>
+                <Link to="/" aria-label="Ke beranda">
+          <LogoPenuh className="h-auto w-40" />
         </Link>
         <div>
           <p className="text-3xl font-semibold leading-snug tracking-tight">

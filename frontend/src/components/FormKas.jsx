@@ -6,6 +6,7 @@ import { useApiData } from '../hooks/useApiData'
 import { pengaturan as pilihan } from '../data/pengaturan'
 import { galatForm } from '../utils/galat'
 import { rupiah } from '../utils/format'
+import InputRupiah from './InputRupiah'
 
 const KOLOM = ['kategoriKas', 'nama', 'total', 'catatan']
 
@@ -83,11 +84,7 @@ export default function FormKas({ jenis }) {
       </Field>
 
       <Field label="Nominal (Rp)" error={error.total}>
-        <input
-          name="total" type="number" min="0"
-          value={f.total} onChange={ubah}
-          className={inputClass(error.total)}
-        />
+        <InputRupiah name="total" value={f.total} onChange={ubah} error={error.total} />
       </Field>
 
       <Field label="Catatan (opsional)" error={error.catatan}>

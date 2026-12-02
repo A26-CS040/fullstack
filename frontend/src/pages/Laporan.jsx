@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react'
 import { useApiData } from '../hooks/useApiData'
+import { useAuth } from '../context/AuthContext'
+import PanelPerluDiperiksa from '../components/PanelPerluDiperiksa'
 import { hariIniWIB, geserTeks, labelTanggal } from '../utils/rekap'
 import { rupiah, gram } from '../utils/format'
 
@@ -14,6 +16,8 @@ const jenisMasuk = (j) => j === 'penjualan' || j === 'kas_masuk'
 
 export default function Laporan() {
   const hari = hariIniWIB()
+  const { user } = useAuth()
+  const owner = user?.peran === 'owner'
   const [teks, setTeks] = useState(hari)
   const { data: r, galat, memuat } = useApiData(`/rekap?tanggal=${teks}`)
 
@@ -66,6 +70,8 @@ export default function Laporan() {
       </div>
 
       {galat && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{galat}</div>}
+
+            {owner && <PanelPerluDiperiksa tanggal={teks} />}
 
       {!r ? (
         !galat && <p className="text-sm text-ink-400">Memuat laporan...</p>

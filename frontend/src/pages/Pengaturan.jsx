@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Save, RotateCcw, Info } from 'lucide-react'
-import Field, { inputClass } from '../components/Field'
+import Field from '../components/Field'
+import InputRupiah from '../components/InputRupiah'
 import { useAuth } from '../context/AuthContext'
 import { useTransaksi } from '../context/TransaksiContext'
 import { usePengaturan } from '../context/PengaturanContext'
@@ -141,19 +142,21 @@ export default function Pengaturan() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Harga barang baru per gram (Rp)" error={error.hargaBaru}>
-            <input
-              name="hargaBaru" type="number" min="0"
-              value={f.hargaBaru} onChange={ubah}
-              className={inputClass(error.hargaBaru)}
-            />
+             <InputRupiah
+    name="hargaBaru"
+    value={f.hargaBaru}
+    onChange={ubah}
+    error={error.hargaBaru}
+  />
           </Field>
 
           <Field label="Harga barang lama per gram (Rp)" error={error.hargaLama}>
-            <input
-              name="hargaLama" type="number" min="0"
-              value={f.hargaLama} onChange={ubah}
-              className={inputClass(error.hargaLama)}
-            />
+            <InputRupiah
+    name="hargaLama"
+    value={f.hargaLama}
+    onChange={ubah}
+    error={error.hargaLama}
+  />
           </Field>
 
           <Field
@@ -161,19 +164,16 @@ export default function Pengaturan() {
             error={error.potongan}
             hint="Standar saat ini. Potongan tambahan diisi per transaksi."
           >
-            <input
-              name="potongan" type="number" min="0"
-              value={f.potongan} onChange={ubah}
-              className={inputClass(error.potongan)}
-            />
+            <InputRupiah name="potongan" value={f.potongan} onChange={ubah} error={error.potongan} />
           </Field>
 
           <Field label="Ongkos bikin per gram (Rp)" error={error.ongkos} hint="Hanya untuk barang baru.">
-            <input
-              name="ongkos" type="number" min="0"
-              value={f.ongkos} onChange={ubah}
-              className={inputClass(error.ongkos)}
-            />
+            <InputRupiah
+    name="ongkos"
+    value={f.ongkos}
+    onChange={ubah}
+    error={error.ongkos}
+  />
           </Field>
         </div>
 
@@ -185,11 +185,7 @@ export default function Pengaturan() {
               error={error.saldoAwal}
               hint="Saldo sebelum transaksi pertama yang tercatat di aplikasi."
             >
-              <input
-                name="saldoAwal" type="number" min="0"
-                value={f.saldoAwal} onChange={ubah}
-                className={inputClass(error.saldoAwal)}
-              />
+              <InputRupiah name="saldoAwal" value={f.saldoAwal} onChange={ubah} error={error.saldoAwal} />
             </Field>
           </div>
         </div>

@@ -19,4 +19,7 @@ export const config = {
   jwtExpires: process.env.JWT_EXPIRES || '12h',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   demoTools: process.env.ALLOW_DEMO_TOOLS === 'true',
+  // Layanan model (opsional). Jika AI_URL kosong, hanya penanda berbasis aturan yang dipakai.
+  aiUrl: (process.env.AI_URL || '').replace(/\/+$/, ''),
+  aiKey: process.env.AI_API_KEY || '',
 }

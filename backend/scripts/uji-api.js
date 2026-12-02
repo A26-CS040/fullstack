@@ -59,7 +59,9 @@ try {
   cek('Tanpa token ditolak (401)', (await api('GET', '/stok')).status === 401)
 
   const tambah = await api('POST', '/stok', { token: O, body: { nama: 'Kalung uji', berat: 4.25, kadar: '22K' } })
-  cek('Tambah stok barang baru', tambah.status === 201 && tambah.data?.kategori === 'baru' && tambah.data?.kode === 'CA-0011', tambah.data)
+    const tglKode = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }).replaceAll('-', '')
+  cek('Tambah stok barang baru', tambah.status === 201 && tambah.data?.kategori === 'baru', tambah.data)
+  cek('Kode stok baru memuat tanggal hari ini (WIB): CA-TANGGAL-0011', tambah.data?.kode === `CA-${tglKode}-0011`, tambah.data?.kode)
   cek(
     'Tambah stok dengan berat 0 ditolak',
     (await api('POST', '/stok', { token: O, body: { nama: 'X', berat: 0, kadar: '17K' } })).data?.kolom?.berat !== undefined,
