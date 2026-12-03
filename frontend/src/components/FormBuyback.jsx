@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import Field, { inputClass } from './Field'
 import { useTransaksi } from '../context/TransaksiContext'
@@ -7,10 +7,13 @@ import { hitungBuyback } from '../utils/hitung'
 import { galatForm } from '../utils/galat'
 import { rupiah } from '../utils/format'
 import InputRupiah from './InputRupiah'
+import { PilihFoto } from './FotoPerhiasan'
+import Pembayaran from './Pembayaran'
+import KonfirmasiSimpan from './KonfirmasiSimpan'
 
 const KOLOM = [
   'nama', 'beratSurat', 'beratTimbang', 'hargaLama',
-  'potonganPerGram', 'potonganTambahan', 'noSurat', 'catatan',
+  'potonganPerGram', 'potonganTambahan', 'noSurat', 'catatan', 'totalAkhir', 'foto',
 ]
 
 const buatAwal = (p) => ({
@@ -36,6 +39,9 @@ export default function FormBuyback() {
   const [error, setError] = useState({})
   const [sukses, setSukses] = useState('')
   const [proses, setProses] = useState(false)
+  const konfirmasiRef = useRef(null)
+  const [foto, setFoto] = useState(null)
+  const [totalAkhir, setTotalAkhir] = useState('')
 
   const ubah = (e) => setF({ ...f, [e.target.name]: e.target.value })
 
@@ -96,9 +102,10 @@ export default function FormBuyback() {
         potonganTambahan,
         noSurat: f.noSurat.trim(),
         catatan: f.catatan.trim(),
-      })
+        ...(totalAkhir ? { totalAkhir: Number(totalAkhir) } : {}),
+      }, foto)
       setSukses(`Buyback "${hasil.nama}" ${rupiah(hasil.total)} berhasil disimpan.`)
-      setF(awal)
+      setF(awal); setFoto(null); setTotalAkhir('')
     } catch (err) {
       setError(galatForm(err, KOLOM))
     } finally {
@@ -107,7 +114,8 @@ export default function FormBuyback() {
   }
 
   return (
-    <form onSubmit={simpan} className="space-y-5" noValidate>
+    <form ref={konfirmasiRef} onSubmit={simpan} className="space-y-5" noValidate>
+      <p className="rounded-xl bg-gold-50 px-4 py-3 text-sm text-gold-700">Beli kembali emas dari pelanggan. Setelah disimpan, perhiasan dan fotonya masuk ke stok barang lama.</p>
       {sukses && (
         <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{sukses}</div>
       )}
@@ -115,7 +123,7 @@ export default function FormBuyback() {
         <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error.umum}</div>
       )}
 
-      <Field label="Nama perhiasan" error={error.nama}>
+      <Field label="Nama perhiasan" wajib error={error.nama}>
         <input
           name="nama" value={f.nama} onChange={ubah}
           placeholder="Contoh: Gelang rantai + gantelan"
@@ -132,7 +140,7 @@ export default function FormBuyback() {
           />
         </Field>
 
-        <Field label="Berat timbang sekarang (gram)" error={error.beratTimbang}>
+        <Field label="Berat timbang sekarang (gram)" wajib error={error.beratTimbang} hint="Berat hasil menimbang emas yang diterima hari ini.">
           <input
             name="beratTimbang" type="number" step="0.01" min="0"
             value={f.beratTimbang} onChange={ubah}
@@ -170,7 +178,7 @@ export default function FormBuyback() {
       <Field
         label="Potongan tambahan (Rp)"
         error={error.potonganTambahan}
-        hint="Isi jika emas rusak atau ada bagian yang hilang."
+        hint="Jumlah rupiah keseluruhan. Isi jika emas rusak atau ada bagian yang hilang."
       >
         <InputRupiah name="potonganTambahan" value={f.potonganTambahan} onChange={ubah} error={error.potonganTambahan} />
       </Field>
@@ -187,6 +195,8 @@ export default function FormBuyback() {
           />
         </Field>
       </div>
+
+      <PilihFoto foto={foto} setFoto={setFoto} error={error.foto} />
 
       {peringatan.length > 0 && (
         <div className="space-y-2 rounded-xl bg-gold-50 p-4">
@@ -214,10 +224,15 @@ export default function FormBuyback() {
           <span>− {rupiah(potonganTambahan)}</span>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
-          <span className="font-medium">Total dibayar ke pelanggan</span>
+          <span className="font-medium">Nilai hasil hitung</span>
           <span className="text-xl font-semibold text-gold-300">{rupiah(h.total)}</span>
         </div>
       </div>
+
+      <Field label="Nilai akhir yang dibayar (opsional)" error={error.totalAkhir} hint="Kosongkan untuk memakai nilai hasil hitung. Hanya berlaku pada transaksi ini.">
+        <InputRupiah name="totalAkhir" value={totalAkhir} onChange={(e) => setTotalAkhir(e.target.value)} error={error.totalAkhir} />
+      </Field>
+      <Pembayaran total={Number(totalAkhir || h.total)} arah="keluar" />
 
       <button
         type="submit"
@@ -226,6 +241,7 @@ export default function FormBuyback() {
       >
         {proses ? 'Menyimpan...' : 'Simpan buyback'}
       </button>
+      <KonfirmasiSimpan formRef={konfirmasiRef} />
     </form>
   )
 }

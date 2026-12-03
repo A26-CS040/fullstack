@@ -14,8 +14,9 @@ Pencatatan keuangan dan stok yang masih manual rentan *human error*: selisih hit
 
 - **Landing page** dan halaman masuk (login).
 - **Peran pengguna:** owner (akses penuh) dan karyawan (mencatat transaksi dan melihat laporan; tidak bisa mengubah pengaturan).
-- **Penjualan:** pilih perhiasan dari stok. Total dihitung otomatis (berat × harga per gram, ditambah ongkos bikin untuk barang baru).
-- **Buyback:** total dihitung dari berat timbang × harga barang lama, dikurangi potongan standar per gram dan potongan tambahan (emas rusak atau ada bagian hilang). Peringatan muncul jika berat kurang dari surat emas.
+- **Penjualan:** katalog stok berfoto, pencarian, keranjang, dan penyesuaian harga per transaksi. Harga awal dihitung dari berat, harga per gram, dan ongkos bikin untuk barang baru.
+- **Buyback:** catat perhiasan dan foto dari pelanggan. Nilai awal dihitung setelah potongan; nilai akhir dapat disesuaikan. Barang dan foto masuk ke stok barang lama.
+- **Pembayaran tunai:** mencatat uang diterima dan kembalian.
 - **Kas masuk dan kas keluar** dengan kategori.
 - **Stok perhiasan:** barang baru dan barang lama dipisah. Stok bertambah saat buyback dan berkurang saat penjualan. Item yang sudah terjual tidak bisa dijual dua kali.
 - **Laporan harian otomatis:** saldo awal, uang masuk dan keluar, saldo akhir, dan mutasi stok per tanggal.
@@ -116,6 +117,14 @@ Akun dibuat oleh `npm run db:seed`:
 
 Untuk mengganti kata sandi, ubah nilainya di `.env` lalu jalankan `npm run db:seed` lagi.
 
+## Foto dan pembayaran
+
+- Jalankan `npm run db:migrasi` sekali setelah pembaruan ini. Migrasi hanya menambah kolom; tidak menghapus data.
+- Foto stok dan buyback: JPG, PNG, atau WebP maksimal 2 MB. File disimpan di `backend/uploads/`, dengan nama acak dari server, dan hanya dapat dibaca setelah login. Sertakan folder ini dalam pencadangan bersama database.
+- Foto opsional. Item tanpa foto menampilkan ikon pengganti.
+- Seluruh transaksi dicatat sebagai tunai. Uang diterima dan kembalian dicatat pada penjualan.
+- Harga akhir yang disesuaikan hanya berlaku untuk transaksi tersebut. Harga hasil hitung tetap disimpan untuk pemeriksaan owner.
+
 ## Variabel lingkungan (`backend/.env`)
 
 | Variabel | Fungsi |
@@ -156,6 +165,8 @@ Semua alamat berawalan `/api`. Selain `/kesehatan` dan `/auth/masuk`, semuanya b
 | GET | `/pengaturan` | Baca harga dan potongan |
 | PUT | `/pengaturan` | Ubah pengaturan (**owner**) |
 | GET, POST | `/stok` | Daftar stok, tambah barang baru |
+| GET, PUT | `/stok/:id` | Detail dan edit stok; PUT menerima nama, berat, kadar, serta foto opsional (`multipart/form-data` atau JSON tanpa foto) |
+| GET | `/foto/:nama` | Baca foto stok setelah login; field `foto` berisi nama file atau null |
 | GET | `/transaksi` | Daftar transaksi (filter `jenis`, `dari`, `sampai`, `q`) |
 | POST | `/transaksi/penjualan` | Catat penjualan |
 | POST | `/transaksi/buyback` | Catat buyback |

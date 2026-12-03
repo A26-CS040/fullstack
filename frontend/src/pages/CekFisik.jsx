@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState, useRef } from 'react'
 import { CheckCircle2, AlertTriangle, RefreshCw, Search } from 'lucide-react'
 import { api } from '../api'
 import Field, { inputClass } from '../components/Field'
@@ -7,6 +7,7 @@ import { useApiData } from '../hooks/useApiData'
 import { galatForm } from '../utils/galat'
 import { rupiah, gram } from '../utils/format'
 import InputRupiah from '../components/InputRupiah'
+import KonfirmasiSimpan from '../components/KonfirmasiSimpan'
 
 const jumlahGram = (arr) => arr.reduce((a, s) => a + Math.round(s.berat * 100), 0) / 100
 
@@ -81,6 +82,7 @@ function FormCek() {
   const [error, setError] = useState({})
   const [basi, setBasi] = useState(false)
   const [proses, setProses] = useState(false)
+  const konfirmasiRef = useRef(null)
   const [hasil, setHasil] = useState(null)
 
   // Mengambil potret data. Setiap dimuat, centangan dan isian dikosongkan.
@@ -360,7 +362,8 @@ function FormCek() {
           >
             {proses ? 'Menyimpan...' : 'Simpan hasil cek fisik'}
           </button>
-        </form>
+          <KonfirmasiSimpan formRef={konfirmasiRef} />
+    </form>
       </div>
     </div>
   )

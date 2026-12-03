@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import Field, { inputClass } from './Field'
 import { useTransaksi } from '../context/TransaksiContext'
@@ -7,6 +7,7 @@ import { pengaturan as pilihan } from '../data/pengaturan'
 import { galatForm } from '../utils/galat'
 import { rupiah } from '../utils/format'
 import InputRupiah from './InputRupiah'
+import KonfirmasiSimpan from './KonfirmasiSimpan'
 
 const KOLOM = ['kategoriKas', 'nama', 'total', 'catatan']
 
@@ -21,6 +22,7 @@ export default function FormKas({ jenis }) {
   const [error, setError] = useState({})
   const [sukses, setSukses] = useState('')
   const [proses, setProses] = useState(false)
+  const konfirmasiRef = useRef(null)
 
   const ubah = (e) => setF({ ...f, [e.target.name]: e.target.value })
 
@@ -56,7 +58,7 @@ export default function FormKas({ jenis }) {
   }
 
   return (
-    <form onSubmit={simpan} className="space-y-5" noValidate>
+    <form ref={konfirmasiRef} onSubmit={simpan} className="space-y-5" noValidate>
       {sukses && (
         <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{sukses}</div>
       )}
@@ -105,6 +107,7 @@ export default function FormKas({ jenis }) {
       >
         {proses ? 'Menyimpan...' : masuk ? 'Simpan kas masuk' : 'Simpan kas keluar'}
       </button>
+      <KonfirmasiSimpan formRef={konfirmasiRef} />
     </form>
   )
 }

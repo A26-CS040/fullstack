@@ -117,6 +117,8 @@ function LaporanIsi({ r, redup }) {
         Saldo akhir = saldo awal {rupiah(r.saldoAwal)} + masuk {rupiah(r.masuk)} − keluar {rupiah(r.keluar)}
       </p>
 
+      <p className="mt-2 text-xs text-ink-500">Seluruh transaksi dicatat sebagai uang tunai.</p>
+
       <div className="grid gap-6 xl:grid-cols-2">
         {/* Rincian kas */}
         <div className="rounded-2xl border border-ink-100 bg-white p-6">

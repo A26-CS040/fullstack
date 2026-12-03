@@ -47,12 +47,14 @@ function daftarId(p, nilai, kunci) {
   return hasil
 }
 
-// Saldo kas dan stok tersedia saat ini menurut sistem (dibaca dalam satu potret data)
+// Saldo kas dan stok tersedia saat ini menurut sistem. Hanya tunai masuk uang laci.
+const SQL_EFEK_TUNAI = `CASE WHEN jenis IN ('penjualan','kas_masuk') THEN total ELSE -total END`
+
 async function keadaanSekarang(db) {
   const saldo = (
     await db.query(
       `SELECT (SELECT saldo_awal FROM pengaturan WHERE id = 1)
-            + COALESCE((SELECT SUM(CASE WHEN jenis IN ('penjualan','kas_masuk') THEN total ELSE -total END)
+            + COALESCE((SELECT SUM(${SQL_EFEK_TUNAI})
                           FROM transaksi), 0) AS saldo`,
     )
   ).rows[0].saldo

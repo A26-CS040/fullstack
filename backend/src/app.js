@@ -12,6 +12,8 @@ import { rutCekFisik } from './routes/cekFisik.js'
 import { rutAnalitik } from './routes/analitik.js'
 import { rutDemo } from './routes/demo.js'
 import { tidakDitemukan, penangkapError } from './middleware/error.js'
+import { wajibLogin } from './middleware/auth.js'
+import { folderFoto } from './utils/unggah.js'
 
 export const app = express()
 
@@ -25,6 +27,7 @@ app.get('/api/kesehatan', async (req, res) => {
 })
 
 app.use('/api/auth', rutAuth)
+app.use('/api/foto', wajibLogin, express.static(folderFoto, { fallthrough: false, index: false, dotfiles: 'deny' }))
 app.use('/api/pengaturan', rutPengaturan)
 app.use('/api/stok', rutStok)
 app.use('/api/transaksi', rutTransaksi)

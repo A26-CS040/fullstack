@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Save, RotateCcw, Info } from 'lucide-react'
 import Field from '../components/Field'
 import InputRupiah from '../components/InputRupiah'
@@ -9,6 +9,7 @@ import { labelPeran } from '../data/akun'
 import { pengaturan as bawaan } from '../data/pengaturan'
 import { galatForm } from '../utils/galat'
 import { rupiah } from '../utils/format'
+import KonfirmasiSimpan from '../components/KonfirmasiSimpan'
 
 const KOLOM = ['hargaBaru', 'hargaLama', 'potongan', 'ongkos', 'saldoAwal']
 
@@ -33,6 +34,7 @@ export default function Pengaturan() {
   const [error, setError] = useState({})
   const [pesan, setPesan] = useState('')
   const [proses, setProses] = useState(false)
+  const konfirmasiRef = useRef(null)
 
   const ubah = (e) => {
     setF({ ...f, [e.target.name]: e.target.value })
@@ -122,6 +124,7 @@ export default function Pengaturan() {
   return (
     <div className="grid gap-6 xl:grid-cols-5">
       <form
+        ref={konfirmasiRef}
         onSubmit={simpan}
         noValidate
         className="space-y-6 rounded-2xl border border-ink-100 bg-white p-6 xl:col-span-3"
@@ -206,7 +209,8 @@ export default function Pengaturan() {
             <RotateCcw size={16} /> Isi dengan nilai awal
           </button>
         </div>
-      </form>
+        <KonfirmasiSimpan formRef={konfirmasiRef} />
+    </form>
 
       <div className="space-y-6 xl:col-span-2">
         <div className="rounded-2xl bg-ink-900 p-6 text-white">

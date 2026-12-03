@@ -60,6 +60,15 @@ export function TransaksiProvider({ children }) {
     await muatUlang()
     return hasil
   }
+  const kirimFoto = async (jalur, body, foto, metode = 'POST') => {
+    if (!foto && metode === 'POST') return kirim(jalur, body)
+    const form = new FormData()
+    if (foto) form.append('foto', foto)
+    Object.entries(body).forEach(([k, v]) => { if (v !== undefined && v !== null) form.append(k, String(v)) })
+    const hasil = await (metode === 'PUT' ? api.put(jalur, form) : api.upload(jalur, form))
+    await muatUlang()
+    return hasil
+  }
 
   const nilai = {
     daftar: siap ? data.daftar : [],
@@ -70,10 +79,11 @@ export function TransaksiProvider({ children }) {
     versi,
     muatUlang,
     cobaLagi,
-    tambahPenjualan: (body) => kirim('/transaksi/penjualan', body),
-    tambahBuyback: (body) => kirim('/transaksi/buyback', body),
+    tambahPenjualan: (body) => kirim('/transaksi/penjualan-batch', body),
+    tambahBuyback: (body, foto) => kirimFoto('/transaksi/buyback', body, foto),
     tambahKas: (body) => kirim('/transaksi/kas', body),
-    tambahStok: (body) => kirim('/stok', body),
+    tambahStok: (body, foto) => kirimFoto('/stok', body, foto),
+    editStok: (id, body, foto) => kirimFoto(`/stok/${encodeURIComponent(id)}`, body, foto, 'PUT'),
     isiDataContoh: () => kirim('/demo/isi-contoh'),
     resetData: () => kirim('/demo/reset'),
   }

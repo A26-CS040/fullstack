@@ -44,7 +44,8 @@ CREATE TABLE stok (
   stok_awal    BOOLEAN NOT NULL DEFAULT FALSE,  -- TRUE = stok yang sudah ada sebelum aplikasi dipakai
   waktu_masuk  TIMESTAMPTZ NOT NULL DEFAULT now(),
   waktu_keluar TIMESTAMPTZ,
-  transaksi_id UUID
+  transaksi_id UUID,
+  foto_nama    TEXT
 );
 
 CREATE TABLE transaksi (
@@ -62,6 +63,8 @@ CREATE TABLE transaksi (
   rincian      JSONB NOT NULL DEFAULT '{}',
   stok_id      UUID REFERENCES stok(id),
   kode_stok    TEXT,
+  metode_pembayaran TEXT NOT NULL DEFAULT 'tunai' CHECK (metode_pembayaran = 'tunai'),
+  uang_diterima BIGINT CHECK (uang_diterima IS NULL OR uang_diterima >= 0),
   dibuat_oleh  INT REFERENCES pengguna(id)
 );
 

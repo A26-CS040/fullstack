@@ -10,6 +10,8 @@ rutRekap.use(wajibLogin)
 
 const bulat2 = (n) => Math.round(n * 100) / 100
 
+const SQL_EFEK_TUNAI = `CASE WHEN jenis IN ('penjualan','kas_masuk') THEN total ELSE -total END`
+
 const ringkas = (rows) => {
   const h = { item: 0, gram: 0, baru: { item: 0, gram: 0 }, lama: { item: 0, gram: 0 } }
   for (const r of rows) {
@@ -63,7 +65,7 @@ rutRekap.get('/', async (req, res) => {
   const [set, sebelum, perJenis, daftar, awal, masukStok, keluarStok, akhirStok] = await Promise.all([
     query('SELECT saldo_awal FROM pengaturan WHERE id = 1'),
     query(
-      `SELECT COALESCE(SUM(CASE WHEN jenis IN ('penjualan','kas_masuk') THEN total ELSE -total END), 0) AS efek
+      `SELECT COALESCE(SUM(${SQL_EFEK_TUNAI}), 0) AS efek
          FROM transaksi WHERE waktu < $1`,
       [mulai],
     ),
@@ -128,8 +130,8 @@ rutRekap.get('/arus-kas', async (req, res) => {
                 interval '1 day') d
      )
      SELECT to_char(h.tgl, 'YYYY-MM-DD') AS tanggal,
-            COALESCE(SUM(t.total) FILTER (WHERE t.jenis IN ('penjualan','kas_masuk')), 0) AS masuk,
-            COALESCE(SUM(t.total) FILTER (WHERE t.jenis IN ('buyback','kas_keluar')), 0) AS keluar
+            COALESCE(SUM(t.total) FILTER (WHERE t.jenis IN ('penjualan','kas_masuk') ), 0) AS masuk,
+            COALESCE(SUM(t.total) FILTER (WHERE t.jenis IN ('buyback','kas_keluar') ), 0) AS keluar
        FROM hari h
        LEFT JOIN transaksi t ON (t.waktu AT TIME ZONE 'Asia/Jakarta')::date = h.tgl
       GROUP BY h.tgl

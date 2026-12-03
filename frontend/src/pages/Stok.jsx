@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Search, Gem } from 'lucide-react'
 import FormTambahStok from '../components/FormTambahStok'
 import { useTransaksi } from '../context/TransaksiContext'
+import FotoPerhiasan from '../components/FotoPerhiasan'
 import { gram } from '../utils/format'
 
 const filterTab = [
@@ -25,6 +26,7 @@ export default function Stok() {
   const { stok } = useTransaksi()
   const [filter, setFilter] = useState('semua')
   const [q, setQ] = useState('')
+  const [diedit, setDiedit] = useState(null)
 
   const tersedia = stok.filter((s) => s.status === 'tersedia')
   const baru = tersedia.filter((s) => s.kategori === 'baru')
@@ -107,6 +109,7 @@ export default function Stok() {
                   <th className="pb-3 text-right font-medium">Berat</th>
                   <th className="pb-3 font-medium pl-4">Kadar</th>
                   <th className="pb-3 font-medium">Status</th>
+                  <th className="pb-3 font-medium"><span className="sr-only">Aksi</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink-100">
@@ -114,10 +117,7 @@ export default function Stok() {
                   <tr key={s.id}>
                     <td className="py-3 font-mono text-xs text-ink-500">{s.kode}</td>
                     <td className="py-3">
-                      <p className="font-medium">{s.nama}</p>
-                      <p className="text-xs text-ink-400">
-                        {s.sumber === 'buyback' ? 'Dari buyback' : 'Dari pabrik'}
-                      </p>
+                      <div className="flex items-center gap-3"><FotoPerhiasan item={s} className="size-14 shrink-0" /><div><p className="font-medium">{s.nama}</p><p className="text-xs text-ink-400">{s.sumber === 'buyback' ? 'Dari buyback' : 'Dari pabrik'}</p></div></div>
                     </td>
                     <td className="py-3">
                       <Lencana warna={s.kategori === 'baru' ? 'bg-gold-50 text-gold-700' : 'bg-ink-100 text-ink-700'}>
@@ -131,6 +131,7 @@ export default function Stok() {
                         {s.status === 'tersedia' ? 'Tersedia' : 'Terjual'}
                       </Lencana>
                     </td>
+                    <td className="py-3 pl-3">{s.status === 'tersedia' && <button type="button" onClick={() => setDiedit(s)} aria-label={`Edit ${s.nama} ${s.kode}`} className="text-sm font-medium text-gold-700 underline">Edit</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -146,11 +147,11 @@ export default function Stok() {
 
         {/* Form tambah stok */}
         <div className="h-fit rounded-2xl border border-ink-100 bg-white p-6 xl:col-span-2">
-          <h2 className="text-base font-semibold">Tambah stok barang baru</h2>
+          <h2 className="text-base font-semibold">{diedit ? `Edit stok ${diedit.kode}` : 'Tambah stok barang baru'}</h2>
           <p className="mb-5 mt-1 text-sm text-ink-500">
-            Untuk perhiasan baru dari pabrik. Emas hasil buyback masuk otomatis.
+            {diedit ? 'Ubah data perhiasan dan foto display.' : 'Untuk perhiasan baru dari pabrik. Emas hasil buyback masuk otomatis.'}
           </p>
-          <FormTambahStok />
+          <FormTambahStok key={diedit?.id ?? 'tambah'} item={diedit} selesai={() => setDiedit(null)} />
         </div>
       </div>
     </div>

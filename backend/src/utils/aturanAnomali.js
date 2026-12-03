@@ -13,6 +13,13 @@ export function periksaAturan(t, set) {
   const hasil = []
   const r = t.rincian ?? {}
 
+  if (angka(r.totalHitung) && angka(r.totalAkhir) && r.totalAkhir !== r.totalHitung) {
+    hasil.push({
+      kode: 'HARGA_DISESUAIKAN',
+      pesan: `Nilai akhir disesuaikan dari ${rupiah(r.totalHitung)} menjadi ${rupiah(r.totalAkhir)}. Periksa penyesuaian ini.`,
+    })
+  }
+
   if (t.jenis === 'penjualan' && angka(r.harga)) {
     const std = t.kategori === 'lama' ? set.hargaPerGram.lama : set.hargaPerGram.baru
     const sel = (r.harga - std) / std

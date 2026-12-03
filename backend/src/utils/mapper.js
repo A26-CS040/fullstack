@@ -25,6 +25,7 @@ export const petaStok = (r) => ({
   waktuMasuk: r.waktu_masuk,
   waktuKeluar: r.waktu_keluar,
   transaksiId: r.transaksi_id,
+  foto: r.foto_nama ?? null,
 })
 
 export const petaTransaksi = (r) => ({
@@ -42,6 +43,8 @@ export const petaTransaksi = (r) => ({
   rincian: r.rincian,
   stokId: r.stok_id,
   kodeStok: r.kode_stok,
+  metodePembayaran: r.metode_pembayaran ?? null,
+  uangDiterima: r.uang_diterima ?? null,
 })
 
 export const petaLog = (r) => ({

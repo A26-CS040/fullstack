@@ -30,15 +30,16 @@ export const simpanToken = (token) => {
 async function minta(metode, jalur, body) {
   const token = ambilToken()
 
+  const isForm = body instanceof FormData
   let res
   try {
     res = await fetch(BASE + jalur, {
       method: metode,
       headers: {
-        'Content-Type': 'application/json',
+        ...(!isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? (isForm ? body : JSON.stringify(body)) : undefined,
     })
   } catch {
     throw new ApiError(0, 'Server tidak dapat dihubungi. Pastikan backend sudah menyala.')
@@ -63,4 +64,13 @@ export const api = {
   get: (jalur) => minta('GET', jalur),
   post: (jalur, body) => minta('POST', jalur, body ?? {}),
   put: (jalur, body) => minta('PUT', jalur, body),
+  upload: (jalur, body) => minta('POST', jalur, body),
+  foto: async (nama) => {
+    const token = ambilToken()
+    const res = await fetch(`${BASE}/foto/${encodeURIComponent(nama)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!res.ok) throw new Error('Foto tidak dapat dimuat.')
+    return URL.createObjectURL(await res.blob())
+  },
 }

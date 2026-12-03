@@ -24,7 +24,7 @@ const tglJam = (iso) => {
 // Baris rincian yang ditampilkan saat satu transaksi dibuka
 function Detail({ t }) {
   const r = t.rincian ?? {}
-  let baris = []
+  let baris
 
   if (t.jenis === 'penjualan') {
     baris = [
@@ -48,6 +48,15 @@ function Detail({ t }) {
     ]
   } else {
     baris = [t.kategoriKas && ['Kategori', t.kategoriKas], t.catatan && ['Catatan', t.catatan]]
+  }
+  if (t.jenis === 'penjualan' || t.jenis === 'buyback') {
+    baris.push(
+      t.metodePembayaran && ['Pembayaran', 'Tunai'],
+      r.totalHitung != null && ['Harga hasil hitung', rupiah(r.totalHitung)],
+      r.totalAkhir != null && r.totalAkhir !== r.totalHitung && ['Harga akhir disesuaikan', rupiah(r.totalAkhir)],
+      t.uangDiterima != null && ['Uang diterima', rupiah(t.uangDiterima)],
+      t.uangDiterima != null && ['Kembalian', rupiah(t.uangDiterima - t.total)],
+    )
   }
   baris = baris.filter(Boolean)
 
