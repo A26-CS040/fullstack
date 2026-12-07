@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { api } from "../api";
 import { loadDashboardData } from "../dashboardData";
+import { useAuth } from "../context/AuthContext";
+import Forecast from "../components/Forecast";
 import {
   AreaChart,
   Area,
@@ -270,6 +272,8 @@ function CustomTooltip({ active, payload, label, valueFormatter = rupiah }) {
 // 4. KOMPONEN UTAMA DASHBOARD
 // ============================================================
 export default function Dashboard() {
+  const { user } = useAuth();
+  const owner = user?.peran === "owner";
   // State dataset mentah
   const [rawTxRows, setRawTxRows] = useState(null);
   const [forecastRows, setForecastRows] = useState(null);
@@ -909,8 +913,10 @@ export default function Dashboard() {
         </div>
       )}
 
+      {owner && <button type="button" onClick={() => setActiveTab(activeTab === "prediksi" ? "ringkasan" : "prediksi")} className="mt-4 rounded-lg border border-[#D4AF37] px-4 py-2 text-sm text-[#D4AF37]">{activeTab === "prediksi" ? "Kembali ke Analitik" : "Prediksi"}</button>}
+      {owner && activeTab === "prediksi" && <Forecast />}
       {/* VALIDASI DATASET */}
-      {!rawTxRows || tx.length === 0 ? (
+      {activeTab !== "prediksi" && (!rawTxRows || tx.length === 0 ? (
         <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-sm text-amber-200">
           <div className="flex items-center gap-2 font-semibold">
             <AlertCircle size={18} />
@@ -1122,7 +1128,7 @@ export default function Dashboard() {
               { id: "pola", label: "Pola Penjualan" },
               { id: "produk", label: "Produk" },
               { id: "harga", label: "Harga Emas" },
-              { id: "prediksi", label: "Prediksi" },
+
               { id: "data", label: "Data" },
             ].map((tab) => (
               <button
@@ -2069,7 +2075,7 @@ export default function Dashboard() {
             </div>
           )}
         </>
-      )}
+      ))}
     </div>
   );
 }

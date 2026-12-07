@@ -1,0 +1,11 @@
+# Kontrak prediksi
+
+`GET /api/analitik/prediksi?hari=1` memerlukan bearer token owner. `hari` opsional, default 1; hanya angka bulat 1–7. Target pertama hari ini menurut Asia/Jakarta, sehingga lag-1 adalah penjualan kemarin. Input model berisi penjualan H-7 sampai H-1 WIB, termasuk hari tanpa penjualan sebagai nol; transaksi hari ini tidak dihitung. Riwayat hanya dianggap cukup jika transaksi paling awal (jenis apa pun) terjadi pada atau sebelum H-7. Tidak ada penjualan selama periode tersebut membuat prediksi tidak tersedia.
+
+Backend mengirim `POST /prediksi/berat` ke `AI_URL`, header `X-API-Key: AI_API_KEY`, timeout 4 detik, tanpa mengikuti redirect. Isi: `tanggalTarget`, `horizonHari`, `hargaEmasAcuan` dari `pengaturan.harga_baru`, `estimasiOngkosPerGram` dari `ongkos_bikin_per_gram`, `rasioBarangBaru` sebagai berat penjualan kategori `baru` dibagi berat seluruh penjualan, dan `riwayatHarian` berisi tujuh objek `{tanggal,totalBerat,totalPendapatan,jumlahTransaksi}`. Harga historis dan penanda musiman tidak dikirim.
+
+HTTP 200 mengembalikan field respons AI tanpa perubahan (`versiModel`, `sumberPrediksi`, `satuanBerat`, `marginErrorGram`, `prediksi`, `ringkasanHorizon`), ditambah `info: {tanggalTarget,horizonHari,riwayatHarian,rasioBarangBaru}`. Error memakai format backend `{pesan, kolom}` (kolom bisa tidak ada): 400 parameter tidak valid, 401 belum login, 403 bukan owner, 503 riwayat kurang, tidak ada penjualan, konfigurasi tidak valid, atau layanan AI gagal/offline/timeout. Kesalahan autentikasi AI juga menjadi 503, bukan 401 untuk pengguna.
+
+Konfigurasi server: `AI_URL=http://127.0.0.1:8001` (atau URL layanan internal) dan `AI_API_KEY` sama dengan kunci layanan AI, minimal 16 karakter sesuai layanan. Gunakan jaringan tepercaya/TLS untuk koneksi lintas host; jangan kirim kunci ke klien. Tidak perlu ubah `.env` melalui pengujian.
+
+Uji non-destruktif: `node --no-warnings --experimental-test-module-mocks --test scripts/uji-prediksi.js`. Pengujian menggunakan DB tiruan dan server AI lokal, tidak menyentuh data database nyata. Pengujian backend dengan PostgreSQL nyata: kesehatan dan login owner berhasil; prediksi mengembalikan 503 saat `AI_API_KEY` backend belum diatur. Endpoint kesehatan AI nyata berhasil; prediksi end-to-end belum terverifikasi.
