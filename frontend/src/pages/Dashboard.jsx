@@ -3,6 +3,7 @@ import { api } from "../api";
 import { loadDashboardData } from "../dashboardData";
 import { useAuth } from "../context/AuthContext";
 import Forecast from "../components/Forecast";
+import RingkasanAI from "../components/RingkasanAI";
 import {
   AreaChart,
   Area,
@@ -1328,13 +1329,12 @@ export default function Dashboard() {
                         size={18}
                         className="mt-0.5 shrink-0 text-sky-400"
                       />
-                      <p>
-                        <strong>Insight:</strong> Pendapatan tertinggi terjadi
-                        pada <strong>{peakPeriod.label}</strong> (
+                      <RingkasanAI owner={owner}>
+                        Pendapatan tertinggi terjadi pada <strong>{peakPeriod.label}</strong> (
                         {rupiah(peakPeriod.pendapatan)}), sedangkan terendah
                         pada <strong>{lowPeriod.label}</strong> (
                         {rupiah(lowPeriod.pendapatan)}).
-                      </p>
+                      </RingkasanAI>
                     </div>
                   )}
                 </>

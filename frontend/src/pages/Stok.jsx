@@ -138,8 +138,11 @@ export default function Stok() {
                       {s.kode}
                     </td>
                     <td className="py-3">
-                      <div className="flex items-center gap-3">
-                        <FotoPerhiasan item={s} className="size-14 shrink-0" />
+                      <div className="flex items-center gap-2">
+                        <FotoPerhiasan
+                          item={s}
+                          className="h-14 !w-14 shrink-0"
+                        />
                         <div>
                           <p className="font-medium">{s.nama}</p>
                           <p className="text-xs text-ink-400">

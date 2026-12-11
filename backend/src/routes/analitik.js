@@ -49,7 +49,7 @@ async function tanyaModel(daftar, pengaturan) {
 }
 
 // Prediksi memakai tujuh hari WIB yang sudah selesai, bukan transaksi hari ini.
-rutAnalitik.get('/prediksi', async (req, res) => {
+async function prediksi(req, res) {
   const hari = req.query.hari === undefined ? '1' : req.query.hari
   if (typeof hari !== 'string' || !/^[1-7]$/.test(hari)) throw new ErrorHttp(400, 'hari harus bilangan bulat 1 sampai 7.')
 
@@ -104,6 +104,59 @@ rutAnalitik.get('/prediksi', async (req, res) => {
     res.json({ ...hasil, info: { tanggalTarget: input.tanggalTarget, horizonHari: input.horizonHari, riwayatHarian, rasioBarangBaru: input.rasioBarangBaru } })
   } catch {
     throw new ErrorHttp(503, 'Layanan prediksi tidak tersedia.')
+  }
+}
+rutAnalitik.get('/prediksi', prediksi)
+
+rutAnalitik.get('/ringkasan', async (req, res) => {
+  const today = (await query(`SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date::text AS t`)).rows[0].t
+  const tanggal = req.query.tanggal === undefined ? today : req.query.tanggal
+  if (typeof tanggal !== 'string' || !tanggalValid(tanggal)) throw new ErrorHttp(400, 'Format tanggal harus YYYY-MM-DD.')
+  const [set, sebelum, perJenis, transaksi] = await Promise.all([
+    query('SELECT * FROM pengaturan WHERE id = 1'),
+    query(`SELECT COALESCE(SUM(CASE WHEN jenis IN ('penjualan','kas_masuk') THEN total ELSE -total END), 0) AS efek
+      FROM transaksi WHERE waktu < ($1::date::timestamp AT TIME ZONE 'Asia/Jakarta')`, [tanggal]),
+    query(`SELECT jenis, kategori, count(*)::int AS jumlah, COALESCE(sum(total), 0) AS total, COALESCE(sum(berat), 0) AS gram
+      FROM transaksi WHERE waktu >= ($1::date::timestamp AT TIME ZONE 'Asia/Jakarta')
+      AND waktu < (($1::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta') GROUP BY jenis, kategori`, [tanggal]),
+    query(`SELECT * FROM transaksi WHERE jenis IN ('penjualan', 'buyback')
+      AND waktu >= ($1::date::timestamp AT TIME ZONE 'Asia/Jakarta')
+      AND waktu < (($1::date + 1)::timestamp AT TIME ZONE 'Asia/Jakarta')`, [tanggal]),
+  ])
+  const sum = (jenis, field) => perJenis.rows.filter(r => jenis.includes(r.jenis)).reduce((n, r) => n + Number(r[field]), 0)
+  const masuk = sum(['penjualan', 'kas_masuk'], 'total')
+  const keluar = sum(['buyback', 'kas_keluar'], 'total')
+  // ponytail: kategori hanya baru/lama, gunakan jenis perhiasan jika skema menyediakannya.
+  const kategori = perJenis.rows.filter(r => r.jenis === 'penjualan' && r.kategori).sort((a, b) => b.jumlah - a.jumlah || a.kategori.localeCompare(b.kategori))[0]?.kategori ?? null
+  const anomali = transaksi.rows.filter(r => periksaAturan(petaTransaksi(r), petaPengaturan(set.rows[0])).length > 0).length
+  let proyeksi = null
+  if (tanggal === today) {
+    try {
+      let hasil
+      await prediksi({ query: { hari: '7' } }, { json: data => { hasil = data } })
+      const h = hasil.ringkasanHorizon
+      if (Number.isFinite(h.totalPrediksiBerat) && Number.isFinite(h.totalEstimasiOmzet) && Number.isFinite(h.rentangTotalBerat?.min) && Number.isFinite(h.rentangTotalBerat?.max)) {
+        proyeksi = { horizonHari: 7, totalPrediksiBerat: h.totalPrediksiBerat, rentangTotalBerat: h.rentangTotalBerat, totalEstimasiOmzet: h.totalEstimasiOmzet }
+      }
+    } catch { /* Prediksi opsional. */ }
+  }
+  const input = {
+    tanggalLaporan: tanggal,
+    rekapKas: { totalPemasukan: masuk, totalPengeluaran: keluar, saldoAkhir: Number(set.rows[0].saldo_awal) + Number(sebelum.rows[0].efek) + masuk - keluar },
+    rekapPenjualan: { totalBerat: sum(['penjualan'], 'gram'), totalPendapatan: sum(['penjualan'], 'total'), jumlahTransaksi: sum(['penjualan'], 'jumlah'), kategoriTerlaris: kategori },
+    prediksi: proyeksi,
+    catatanAnomali: anomali ? `Terdapat ${anomali} transaksi yang melanggar aturan standar.` : null,
+  }
+  try {
+    if (!config.aiUrl || !config.aiKey) throw new Error('AI unavailable')
+    const response = await fetch(`${config.aiUrl}/ringkasan/harian`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': config.aiKey },
+      body: JSON.stringify(input), signal: AbortSignal.timeout(12000), redirect: 'error',
+    })
+    if (!response.ok) throw new Error('AI unavailable')
+    res.json(await response.json())
+  } catch {
+    throw new ErrorHttp(503, 'Layanan ringkasan AI tidak tersedia.')
   }
 })
 
