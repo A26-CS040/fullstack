@@ -25,6 +25,7 @@ test('summary displays loading, Gemini, cache, report date and fallback', async 
       const fallback = render(result)
       assert.match(fallback, /Insight otomatis/)
       assert.match(fallback, /Pendapatan terfilter/)
+      assert.match(fallback, /Alasan ringkasan Gemini tidak tampil/)
       assert.doesNotMatch(fallback, /Gemini AI|Cache/i)
     }
   } finally { await server.close() }

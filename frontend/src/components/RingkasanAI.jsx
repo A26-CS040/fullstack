@@ -5,7 +5,13 @@ export function RingkasanAIContent({ result, children }) {
   if (result.loading) return <p>Memuat ringkasan AI...</p>
   const data = result.data
   if (data?.sumberRingkasan !== 'gemini' || typeof data.ringkasan !== 'string' || !data.ringkasan.trim()) {
-    return <p><strong>Insight otomatis:</strong> {children}</p>
+    const alasan = data?.pesanKesalahan || result.error?.pesan || 'Layanan Gemini tidak tersedia.'
+    return <div>
+      <p><strong>Insight otomatis:</strong> {children}</p>
+      <p className="mt-2 text-xs text-amber-300">
+        <strong>Alasan ringkasan Gemini tidak tampil:</strong> {alasan}
+      </p>
+    </div>
   }
   return <div>
     <p><strong>Gemini AI:</strong> {data.ringkasan} {data.dariCache && <span>(Cache)</span>}</p>
@@ -20,7 +26,7 @@ export default function RingkasanAI({ owner, children }) {
     let active = true
     api.get('/analitik/ringkasan').then(
       data => { if (active) setResult({ data }) },
-      () => { if (active) setResult({ error: true }) },
+      error => { if (active) setResult({ error: true, pesan: error?.message || 'Layanan ringkasan AI tidak tersedia.' }) },
     )
     return () => { active = false }
   }, [owner])

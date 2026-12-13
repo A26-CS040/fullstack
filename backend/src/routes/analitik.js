@@ -148,15 +148,20 @@ rutAnalitik.get('/ringkasan', async (req, res) => {
     catatanAnomali: anomali ? `Terdapat ${anomali} transaksi yang melanggar aturan standar.` : null,
   }
   try {
-    if (!config.aiUrl || !config.aiKey) throw new Error('AI unavailable')
+    if (!config.aiUrl) throw new Error('AI_URL belum dikonfigurasi di backend.')
+    if (!config.aiKey) throw new Error('AI_API_KEY belum dikonfigurasi di backend.')
     const response = await fetch(`${config.aiUrl}/ringkasan/harian`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': config.aiKey },
       body: JSON.stringify(input), signal: AbortSignal.timeout(12000), redirect: 'error',
     })
     if (!response.ok) throw new Error('AI unavailable')
     res.json(await response.json())
-  } catch {
-    throw new ErrorHttp(503, 'Layanan ringkasan AI tidak tersedia.')
+  } catch (error) {
+    if (error?.message === 'AI_URL belum dikonfigurasi di backend.' ||
+        error?.message === 'AI_API_KEY belum dikonfigurasi di backend.') {
+      throw new ErrorHttp(503, error.message)
+    }
+    throw new ErrorHttp(503, 'Layanan ringkasan AI tidak dapat dihubungi atau tidak merespons.')
   }
 })
 
