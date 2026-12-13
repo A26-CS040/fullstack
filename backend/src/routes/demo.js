@@ -65,7 +65,6 @@ rutDemo.post('/reset', async (req, res) => {
       `UPDATE stok SET status = 'tersedia', waktu_keluar = NULL, transaksi_id = NULL WHERE stok_awal`,
     )
     await db.query('DELETE FROM log_aktivitas')
-    await db.query('DELETE FROM cek_fisik')
     await db.query(`SELECT setval('stok_kode_seq', GREATEST((SELECT count(*) FROM stok), 1))`)
     await catatLog(
       db, req.user.nama, 'Reset data',

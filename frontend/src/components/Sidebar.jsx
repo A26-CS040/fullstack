@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, ShoppingBag, Repeat, Wallet, Receipt, Gem, ClipboardCheck, FileText, History,
+  LayoutDashboard, ShoppingBag, Repeat, Wallet, Receipt, Gem, FileText, History,
   Settings, Globe, X, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import { LogoMark } from './Logo'
@@ -29,7 +29,7 @@ const kelompok = [
     judul: 'Persediaan',
     item: [
       { to: '/app/stok', label: 'Stok perhiasan', ikon: Gem, badge: 'stok' },
-      { to: '/app/cek-fisik', label: 'Cek fisik', ikon: ClipboardCheck },
+
     ],
   },
   {

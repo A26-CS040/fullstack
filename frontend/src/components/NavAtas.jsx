@@ -11,7 +11,7 @@ const menu = [
   { to: '/app/transaksi', label: 'Transaksi', badge: 'transaksi' },
   { to: '/app/stok', label: 'Stok', badge: 'stok' },
   { to: '/app/laporan', label: 'Laporan' },
-  { to: '/app/cek-fisik', label: 'Cek Fisik' },
+
   { to: '/app/riwayat', label: 'Riwayat' },
   { to: '/app/pengaturan', label: 'Pengaturan', owner: true },
 ]

@@ -8,7 +8,7 @@ import { fitur } from '../data/landing'
 const langkah = [
   { judul: 'Catat transaksi', teks: 'Isi form penjualan, buyback, atau kas.' },
   { judul: 'Aplikasi menghitung', teks: 'Nominal, saldo kas, dan stok diperbarui otomatis.' },
-  { judul: 'Cocokkan dengan toko', teks: 'Buka laporan harian, lalu lakukan cek fisik.' },
+  { judul: 'Lihat laporan', teks: 'Buka laporan harian untuk melihat rekap toko.' },
 ]
 
 const anotasi = [
@@ -20,20 +20,17 @@ const anotasi = [
     judul: 'Stok tersedia',
     teks: 'Dipisah antara barang baru dan lama. Bertambah saat buyback, berkurang saat penjualan.',
   },
-  {
-    judul: 'Cek fisik',
-    teks: 'Hasil hitung perhiasan dan uang di laci dibandingkan dengan buku, supaya selisih terlihat.',
-  },
+
 ]
 
 const peran = [
   {
     judul: 'Owner',
-    teks: 'Mengatur harga dan potongan per kadar, melihat penanda transaksi yang perlu diperiksa, mencatat transaksi dan cek fisik, serta melihat laporan, riwayat, dan log aktivitas.',
+    teks: 'Mengatur harga dan potongan per kadar, melihat penanda transaksi yang perlu diperiksa, mencatat transaksi, serta melihat laporan, riwayat, dan log aktivitas.',
   },
   {
     judul: 'Karyawan',
-    teks: 'Mencatat penjualan, buyback, dan kas, melakukan cek fisik, serta melihat laporan dan riwayat. Tidak bisa mengubah pengaturan atau melihat penanda transaksi.',
+    teks: 'Mencatat penjualan, buyback, dan kas, serta melihat laporan dan riwayat. Tidak bisa mengubah pengaturan atau melihat penanda transaksi.',
   },
 ]
 
@@ -93,13 +90,7 @@ function ContohTampilan() {
         </div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
-        <Penanda n={3} />
-        <div>
-          <p className="text-sm font-semibold">Cek fisik hari ini cocok (09.15 WIB)</p>
-          <p className="mt-0.5 text-xs text-ink-500">Kas dan seluruh perhiasan sesuai dengan buku.</p>
-        </div>
-      </div>
+
 
       <p className="text-center text-xs text-ink-500">Contoh tampilan · data dummy</p>
     </div>
@@ -152,7 +143,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Contoh tampilan dengan tiga anotasi */}
+      {/* Contoh tampilan dengan dua anotasi */}
       <section id="tampilan" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
         <h2 className="max-w-xl text-3xl font-semibold tracking-tight">Satu layar untuk kas dan stok</h2>
         <p className="mt-3 max-w-xl text-ink-500">

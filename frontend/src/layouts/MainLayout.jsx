@@ -21,7 +21,7 @@ const halaman = {
   '/app/kas-keluar': ['Kas keluar', 'Catat kas keluar'],
   '/app/stok': ['Stok', 'Stok perhiasan'],
   '/app/laporan': ['Laporan', 'Laporan harian'],
-  '/app/cek-fisik': ['Cek Fisik', 'Cek fisik harian'],
+
   '/app/riwayat': ['Riwayat', 'Riwayat dan log aktivitas'],
   '/app/pengaturan': ['Pengaturan', 'Harga dan ongkos per kadar'],
 }

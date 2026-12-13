@@ -30,12 +30,7 @@ export const fitur = [
     ringkas: 'Rekap saldo dan mutasi stok per tanggal',
     teks: 'Saldo awal, uang masuk, uang keluar, saldo akhir, dan mutasi stok untuk tiap tanggal.',
   },
-  {
-    id: 'cek-fisik',
-    judul: 'Cek fisik',
-    ringkas: 'Cocokkan perhiasan dan uang di laci dengan buku',
-    teks: 'Hitung perhiasan di etalase dan uang di laci, lalu bandingkan dengan buku. Selisih tercatat beserta perhiasan yang tidak ditemukan.',
-  },
+
   {
     id: 'penanda',
     judul: 'Penanda transaksi yang perlu diperiksa',
@@ -51,7 +46,7 @@ export const fitur = [
 ]
 
 export const tentang = [
-  { href: '#cara-kerja', judul: 'Cara kerja', ringkas: 'Tiga langkah dari mencatat sampai mencocokkan' },
+  { href: '#cara-kerja', judul: 'Cara kerja', ringkas: 'Tiga langkah dari mencatat sampai melihat laporan' },
   { href: '#peran', judul: 'Peran pengguna', ringkas: 'Yang bisa dilakukan owner dan karyawan' },
   { href: '#tentang', judul: 'Tentang proyek', ringkas: 'Prototipe Capstone Asah 2026' },
 ]
