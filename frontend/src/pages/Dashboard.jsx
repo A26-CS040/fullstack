@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import axios from "axios";
 import { api } from "../api";
 import { loadDashboardData } from "../dashboardData";
 import { useAuth } from "../context/AuthContext";
@@ -298,9 +299,8 @@ export default function Dashboard() {
     let isMounted = true;
     const loadOptionalCSV = async (path) => {
       try {
-        const res = await fetch(path);
-        if (!res.ok) return null;
-        const text = await res.text();
+        const res = await axios.get(path, { responseType: "text", transformResponse: [(data) => data] });
+        const text = res.data;
         if (
           text.trim().startsWith("<!DOCTYPE") ||
           text.trim().startsWith("<html")

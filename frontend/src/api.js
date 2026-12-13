@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 // Alamat backend. Untuk server sungguhan, atur VITE_API_URL di file .env frontend.
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
 const KUNCI_TOKEN = 'cahaya-alam-token'
@@ -33,31 +35,30 @@ async function minta(metode, jalur, body) {
   const isForm = body instanceof FormData
   let res
   try {
-    res = await fetch(BASE + jalur, {
+    res = await axios({
+      url: BASE + jalur,
       method: metode,
       headers: {
         ...(!isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? (isForm ? body : JSON.stringify(body)) : undefined,
+      data: body,
+      responseType: 'text',
+      transformResponse: [(text) => {
+        try { return JSON.parse(text) } catch { return null }
+      }],
+      validateStatus: () => true,
     })
   } catch {
     throw new ApiError(0, 'Server tidak dapat dihubungi. Pastikan backend sudah menyala.')
   }
 
-  let data = null
-  try {
-    data = await res.json()
-  } catch {
-    /* respons tanpa isi */
-  }
-
-  if (!res.ok) {
+  if (res.status < 200 || res.status >= 300) {
     // Token ditolak server -> sesi berakhir, aplikasi kembali ke halaman masuk
     if (res.status === 401 && token) window.dispatchEvent(new Event('sesi-habis'))
-    throw new ApiError(res.status, data?.pesan ?? 'Terjadi kesalahan pada server.', data?.kolom)
+    throw new ApiError(res.status, res.data?.pesan ?? 'Terjadi kesalahan pada server.', res.data?.kolom)
   }
-  return data
+  return res.data
 }
 
 export const api = {
@@ -67,10 +68,12 @@ export const api = {
   upload: (jalur, body) => minta('POST', jalur, body),
   foto: async (nama) => {
     const token = ambilToken()
-    const res = await fetch(`${BASE}/foto/${encodeURIComponent(nama)}`, {
+    const res = await axios.get(`${BASE}/foto/${encodeURIComponent(nama)}`, {
       headers: { Authorization: `Bearer ${token}` },
+      responseType: 'blob',
+      validateStatus: () => true,
     })
-    if (!res.ok) throw new Error('Foto tidak dapat dimuat.')
-    return URL.createObjectURL(await res.blob())
+    if (res.status < 200 || res.status >= 300) throw new Error('Foto tidak dapat dimuat.')
+    return URL.createObjectURL(res.data)
   },
 }
