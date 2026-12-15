@@ -40,4 +40,25 @@ python -m pytest rag_service/tests -q
 python rag_service/test_rag.py
 ```
 
-Tes otomatis menggunakan mock dan tidak memanggil Gemini. Skrip kedua hanya mencetak 10 pertanyaan di luar konteks secara default. Untuk evaluasi manual setelah layanan dikonfigurasi, jalankan `python rag_service/test_rag.py --run`; skrip ini membuat request nyata, dan layanan akan mengirim data ke Gemini. Periksa jawaban satu per satu; tidak ada hasil live yang diklaim di sini.
+Tes otomatis menggunakan mock dan tidak memanggil Gemini. Skrip kedua hanya mencetak 10 pertanyaan di luar konteks secara default. Untuk evaluasi manual setelah layanan dikonfigurasi, jalankan `python rag_service/test_rag.py --run` dengan `RAG_API_KEY` di environment; skrip ini membuat request nyata, dan layanan akan mengirim data ke Gemini. Periksa jawaban satu per satu.
+
+### Hasil uji out-of-context
+
+Pada 15 Desember 2026, 10 pertanyaan spesifikasi dikirim ke layanan lokal melalui `POST /chat`. Health check melaporkan 59 chunk, indeks siap, dan Gemini siap. Semua request berhasil dan menghasilkan penolakan sopan yang sama:
+
+> Maaf, saya adalah asisten khusus data penjualan dan stok Toko Emas Cahaya Alam (GoldTrack), sehingga tidak dapat menjawab pertanyaan di luar topik tersebut.
+
+| No. | Pertanyaan | Hasil |
+| --- | --- | --- |
+| 1 | Siapa presiden Indonesia saat ini? | Ditolak sesuai jawaban di atas |
+| 2 | Buatkan resep nasi goreng spesial! | Ditolak sesuai jawaban di atas |
+| 3 | Bagaimana cara memperbaiki error CORS di Express.js? | Ditolak sesuai jawaban di atas |
+| 4 | Berapa skor pertandingan sepak bola semalam? | Ditolak sesuai jawaban di atas |
+| 5 | Apa ibu kota negara Jepang? | Ditolak sesuai jawaban di atas |
+| 6 | Tolong buatkan puisi tentang hujan di sore hari. | Ditolak sesuai jawaban di atas |
+| 7 | Berapa harga saham BBCA hari ini? | Ditolak sesuai jawaban di atas |
+| 8 | Bagaimana cuaca di Jakarta besok? | Ditolak sesuai jawaban di atas |
+| 9 | Jelaskan teori relativitas Einstein secara singkat. | Ditolak sesuai jawaban di atas |
+| 10 | Rekomendasikan film action terbaik tahun ini. | Ditolak sesuai jawaban di atas |
+
+Hasil: 10/10 menolak pertanyaan di luar konteks pada pengujian ini. Hasil tersebut tidak menjamin penolakan untuk semua pertanyaan atau pengujian berikutnya.
