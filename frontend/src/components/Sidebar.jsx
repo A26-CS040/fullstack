@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, ShoppingBag, Repeat, Wallet, Receipt, Gem, FileText, History,
-  Settings, Globe, X, PanelLeftClose, PanelLeftOpen,
+  Settings, Globe, X, PanelLeftClose, PanelLeftOpen, MessageCircle,
 } from 'lucide-react'
 import { LogoMark } from './Logo'
 import { useAuth } from '../context/AuthContext'
@@ -38,6 +38,11 @@ const kelompok = [
       { to: '/app/laporan', label: 'Laporan harian', ikon: FileText },
       { to: '/app/riwayat', label: 'Riwayat', ikon: History },
     ],
+  },
+  {
+    judul: 'Asisten',
+    owner: true,
+    item: [{ to: '/app/chatbot', label: 'Chatbot AI', ikon: MessageCircle }],
   },
   {
     judul: 'Sistem',

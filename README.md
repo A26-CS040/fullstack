@@ -140,6 +140,14 @@ Untuk mengganti kata sandi, ubah nilainya di `.env` lalu jalankan `npm run db:se
 
 File `.env` berisi rahasia dan **tidak boleh di-commit**. Gunakan `.env.example` sebagai acuan.
 
+## Chatbot RAG
+
+Halaman Chatbot AI khusus owner menggunakan layanan terpisah melalui `POST /api/analitik/chat`. Konfigurasikan `RAG_API_URL` dan `RAG_API_KEY` pada lingkungan backend; gunakan `RAG_API_KEY` yang sama pada layanan RAG. Petunjuk instalasi, Docker, cache, dan pengujian ada di `ai_engineer/rag_service/README.md`.
+
+Knowledge base merupakan snapshot historis 2024–2026 dan prediksi 1–7 Januari 2027, bukan data atau prediksi terkini. Startup tanpa cache mengirim seluruh chunk ke Gemini; pertanyaan dan konteks terambil juga dikirim ke Gemini saat chat. Aktifkan hanya setelah menyetujui pengiriman data ke pihak ketiga. Lindungi layanan RAG dengan HTTPS dan jangan menaruh kunci di frontend.
+
+Sepuluh pertanyaan di luar konteks tersedia di skrip evaluasi layanan. Pengujian live dan hasil penolakannya belum dijalankan; prompt tidak menjamin jawaban atau penolakan selalu benar.
+
 ## Pengujian
 
 Pengujian otomatis API (login, perhitungan, aturan stok, rekap, hak akses). Biarkan `npm run dev` menyala, lalu di terminal lain:

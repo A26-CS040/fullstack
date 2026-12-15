@@ -4,6 +4,7 @@ import RequireAuth from './components/RequireAuth'
 import Landing from './pages/Landing'
 import Masuk from './pages/Masuk'
 import Dashboard from './pages/Dashboard'
+import ChatbotRAG from './components/ChatbotRAG'
 import CatatTransaksi from './pages/CatatTransaksi'
 import Stok from './pages/Stok'
 import Laporan from './pages/Laporan'
@@ -28,6 +29,11 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="chatbot" element={
+          <RequireAuth peran="owner">
+            <ChatbotRAG />
+          </RequireAuth>
+        } />
         <Route path="penjualan" element={<CatatTransaksi jenis="penjualan" />} />
         <Route path="buyback" element={<CatatTransaksi jenis="buyback" />} />
         <Route path="kas-masuk" element={<CatatTransaksi jenis="kas_masuk" />} />

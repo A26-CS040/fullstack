@@ -11,6 +11,26 @@ export const rutAnalitik = Router()
 // Penanda ini menyangkut perilaku transaksi karyawan, jadi hanya owner yang boleh melihat
 rutAnalitik.use(wajibLogin, wajibPeran('owner'))
 
+rutAnalitik.post('/chat', async (req, res) => {
+  const question = req.body?.question
+  if (typeof question !== 'string' || !question.trim() || question.trim().length > 2000) {
+    throw new ErrorHttp(400, 'Pertanyaan harus berupa teks dengan panjang 1 sampai 2000 karakter.')
+  }
+  try {
+    if (!config.ragUrl || !config.ragKey) throw new Error('RAG belum dikonfigurasi')
+    const response = await fetch(`${config.ragUrl}/chat`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': config.ragKey },
+      body: JSON.stringify({ question: question.trim() }), signal: AbortSignal.timeout(15000), redirect: 'error',
+    })
+    if (!response.ok) throw new Error('RAG tidak tersedia')
+    const data = await response.json()
+    if (!data || typeof data.answer !== 'string' || !Array.isArray(data.sources) || !data.sources.every(s => typeof s === 'string')) throw new Error('Respons RAG tidak valid')
+    res.json({ answer: data.answer, sources: data.sources })
+  } catch {
+    throw new ErrorHttp(503, 'Layanan Chatbot RAG sedang tidak tersedia.')
+  }
+})
+
 // Hanya data yang dibutuhkan model yang dikirim (tanpa nama perhiasan atau nomor surat)
 const untukModel = (t) => ({
   id: t.id, jenis: t.jenis, kategori: t.kategori, berat: t.berat, total: t.total, rincian: t.rincian,
