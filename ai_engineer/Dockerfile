@@ -8,4 +8,4 @@ COPY models/forecasting_berat.joblib models/forecasting_berat.joblib
 
 WORKDIR /app/service
 USER 65534:65534
-CMD ["sh", "-c", "exec uvicorn app:app --host :: --port ${PORT:-8001}"]
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8001}"]
