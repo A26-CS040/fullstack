@@ -42,7 +42,7 @@ const kelompok = [
   {
     judul: 'Asisten',
     owner: true,
-    item: [{ to: '/app/chatbot', label: 'Chatbot AI', ikon: MessageCircle }],
+    item: [{ to: '/app/chatbot', label: 'Chatbot', ikon: MessageCircle }],
   },
   {
     judul: 'Sistem',

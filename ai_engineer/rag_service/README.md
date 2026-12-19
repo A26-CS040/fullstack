@@ -1,5 +1,7 @@
 # GoldTrack RAG service
 
+Layanan snapshot lama ini tidak digunakan lagi oleh chatbot di aplikasi GoldTrack. Petunjuk berikut hanya untuk menjalankan layanan secara mandiri.
+
 Layanan terpisah FastAPI. `GET /` publik; `POST /chat` membutuhkan header `X-API-Key` yang cocok dengan `RAG_API_KEY`. Kunci kosong menolak semua permintaan. Simpan kunci hanya di backend tepercaya, bukan frontend atau repository; batasi akses jaringan dan gunakan HTTPS. CORS terbuka bukan mekanisme autentikasi.
 
 ## Data dan privasi

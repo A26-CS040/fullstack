@@ -12,6 +12,7 @@
     "db:migrasi": "node scripts/db-migrasi.js",
     "uji:reset-demo": "node --no-warnings --experimental-test-module-mocks --test scripts/uji-reset-demo.js",
     "uji:analitik": "node scripts/uji-analitik.js",
+    "uji:chatbot": "node --test scripts/uji-chatbot.js",
     "uji:kasir": "node --no-warnings --experimental-test-module-mocks --test scripts/uji-kasir.js",
     "uji:foto-stok": "node --no-warnings --experimental-test-module-mocks --test scripts/uji-foto-stok.js"
   },

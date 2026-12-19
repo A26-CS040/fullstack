@@ -140,13 +140,15 @@ Untuk mengganti kata sandi, ubah nilainya di `.env` lalu jalankan `npm run db:se
 
 File `.env` berisi rahasia dan **tidak boleh di-commit**. Gunakan `.env.example` sebagai acuan.
 
-## Chatbot RAG
+## Chatbot GoldTrack
 
-Halaman Chatbot AI khusus owner menggunakan layanan terpisah melalui `POST /api/analitik/chat`. Konfigurasikan `RAG_API_URL` dan `RAG_API_KEY` pada lingkungan backend; gunakan `RAG_API_KEY` yang sama pada layanan RAG. Petunjuk instalasi, Docker, cache, dan pengujian ada di `ai_engineer/rag_service/README.md`.
+`POST /api/analitik/chat` khusus owner. Chatbot membaca PostgreSQL setiap kali menjawab; tidak memakai snapshot, layanan RAG, atau Gemini. Perubahan data muncul pada pertanyaan berikutnya tanpa impor ulang.
 
-Knowledge base merupakan snapshot historis 2024–2026 dan prediksi 1–7 Januari 2027, bukan data atau prediksi terkini. Startup tanpa cache mengirim seluruh chunk ke Gemini; pertanyaan dan konteks terambil juga dikirim ke Gemini saat chat. Aktifkan hanya setelah menyetujui pengiriman data ke pihak ketiga. Lindungi layanan RAG dengan HTTPS dan jangan menaruh kunci di frontend.
+- Penjualan: omzet dan jumlah transaksi. Periode: hari ini, kemarin, minggu ini (mulai Senin), bulan ini, satu tanggal `YYYY-MM-DD`, atau dua tanggal dipisahkan `sampai` (inklusif, maksimal 366 hari). Semua tanggal menggunakan WIB.
+- Kategori terlaris: tentukan periode dan pilih jumlah transaksi, berat, atau omzet. Kategori stok/penjualan mengikuti skema: baru atau lama.
+- Stok saat ini: jumlah barang dan berat total untuk barang berstatus tersedia. Prediksi tetap menggunakan fitur Prediksi, bukan chat.
 
-Sepuluh pertanyaan di luar konteks tersedia di skrip evaluasi layanan. Pengujian live dan hasil penolakannya belum dijalankan; prompt tidak menjamin jawaban atau penolakan selalu benar.
+Uji integrasi: siapkan database PostgreSQL disposable bernama `goldtrack_chat_uji` dengan `backend/sql/schema.sql`, tetapkan `CHATBOT_TEST_DATABASE_URL` ke database tersebut, lalu jalankan `npm run uji:chatbot` dari `backend/`. Jangan pakai database toko. Uji frontend: `node --test src/chatbot.test.js` dari `frontend/`.
 
 ## Pengujian
 

@@ -22,6 +22,4 @@ export const config = {
   // Layanan model (opsional). Jika AI_URL kosong, hanya penanda berbasis aturan yang dipakai.
   aiUrl: (process.env.AI_URL || '').replace(/\/+$/, ''),
   aiKey: process.env.AI_API_KEY || '',
-  ragUrl: (process.env.RAG_API_URL || '').replace(/\/+$/, ''),
-  ragKey: process.env.RAG_API_KEY || '',
 }

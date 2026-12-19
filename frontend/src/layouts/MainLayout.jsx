@@ -15,7 +15,7 @@ import { hariIniWIB, labelTanggal } from '../utils/rekap'
 // [nama menu, judul besar]
 const halaman = {
   '/app': ['Dashboard', 'Ringkasan toko'],
-  '/app/chatbot': ['Chatbot AI', 'Tanya Data GoldTrack'],
+  '/app/chatbot': ['Chatbot', 'Tanya Data GoldTrack'],
   '/app/penjualan': ['Penjualan', 'Catat penjualan'],
   '/app/buyback': ['Buyback', 'Catat buyback'],
   '/app/kas-masuk': ['Kas masuk', 'Catat kas masuk'],

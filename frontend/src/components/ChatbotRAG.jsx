@@ -33,9 +33,9 @@ export function ChatbotAnswer({ text }) {
 }
 
 const prompts = [
-  'Bagaimana tren penjualan pada data historis?',
-  'Kategori produk apa yang paling banyak terjual?',
-  'Bagaimana prediksi pendapatan 1–7 Januari 2027?',
+  'Berapa omzet minggu ini?',
+  'Kategori terlaris berdasarkan jumlah transaksi bulan ini?',
+  'Berapa stok saat ini?',
 ]
 
 export default function ChatbotRAG() {
@@ -57,8 +57,8 @@ export default function ChatbotRAG() {
   }
 
   return <section className="mt-5 rounded-xl border border-[#343944] bg-[#171a21] p-5 text-[#e8e8e8]" aria-labelledby="chatbot-title">
-    <h2 id="chatbot-title" className="text-base font-semibold text-[#D4AF37]">Tanya Data GoldTrack (AI)</h2>
-    <p className="mt-2 text-xs text-amber-200">Snapshot data historis 2024–2026 dan prediksi 2027-01-01 hingga 2027-01-07; bukan data terkini.</p>
+    <h2 id="chatbot-title" className="text-base font-semibold text-[#D4AF37]">Tanya Data GoldTrack</h2>
+    <p className="mt-2 text-xs text-[#c4c7ce]">Jawaban diambil langsung dari PostgreSQL. Pilih contoh atau tanyakan omzet, jumlah transaksi, kategori terlaris, dan stok tersedia.</p>
     <div className="mt-3 flex flex-wrap gap-2" aria-label="Contoh pertanyaan">
       {prompts.map(prompt => <button key={prompt} type="button" onClick={() => setQuestion(prompt)} className="rounded-lg border border-[#343944] px-3 py-2 text-xs text-[#e8e8e8] hover:border-[#D4AF37]">{prompt}</button>)}
     </div>
@@ -71,9 +71,9 @@ export default function ChatbotRAG() {
       {loading && <p role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-[#343944] bg-[#0e1117] p-4 text-sm text-[#c4c7ce]"><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> Menyiapkan jawaban...</p>}
       {error && <p role="alert" className="mt-4 rounded-xl border border-rose-800 bg-rose-950/40 p-4 text-sm text-rose-200">{error}</p>}
       {result && <article className="mt-4 rounded-xl border border-[#4a4023] bg-[#0e1117] p-4 text-sm sm:p-5">
-        <h3 className="mb-3 flex items-center gap-2 font-semibold text-[#D4AF37]"><Bot size={19} aria-hidden="true" /> Jawaban AI</h3>
+        <h3 className="mb-3 flex items-center gap-2 font-semibold text-[#D4AF37]"><Bot size={19} aria-hidden="true" /> Jawaban</h3>
         <ChatbotAnswer text={result.answer} />
-        {result.sources?.length > 0 && <details className="mt-5 border-t border-[#343944] pt-3"><summary className="cursor-pointer font-medium text-[#D4AF37]">Sumber Data ({result.sources.length} Konteks)</summary><ul className="mt-3 list-disc space-y-2 break-words pl-5 text-xs leading-relaxed text-[#c4c7ce]">{result.sources.map((source, i) => <li key={i}>{source}</li>)}</ul></details>}
+        {result.sources?.length > 0 && <details className="mt-5 border-t border-[#343944] pt-3"><summary className="cursor-pointer font-medium text-[#D4AF37]">Sumber Data</summary><ul className="mt-3 list-disc space-y-2 break-words pl-5 text-xs leading-relaxed text-[#c4c7ce]">{result.sources.map((source, i) => <li key={i}>{source}</li>)}</ul></details>}
       </article>}
     </div>
   </section>

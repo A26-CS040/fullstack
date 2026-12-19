@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-test('chatbot renders accessible question form and historical snapshot warning', async () => {
+test('chatbot renders accessible question form and current database examples', async () => {
   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
   try {
     const { default: ChatbotRAG } = await server.ssrLoadModule('/src/components/ChatbotRAG.jsx')
@@ -13,9 +13,10 @@ test('chatbot renders accessible question form and historical snapshot warning',
     assert.match(html, /<form/)
     assert.match(html, /<label[^>]*>.*Pertanyaan/i)
     assert.match(html, /maxLength="2000"/i)
-    assert.match(html, /2024.*2026/)
-    assert.match(html, /2027-01-01.*2027-01-07/)
-    assert.match(html, /bukan.*terkini/i)
+    assert.match(html, /PostgreSQL/)
+    assert.match(html, /omzet minggu ini/i)
+    assert.match(html, /stok saat ini/i)
+    assert.doesNotMatch(html, /Snapshot|2027-01-01/)
     assert.equal((html.match(/type="button"/g) || []).length, 3)
   } finally { await server.close() }
 })
