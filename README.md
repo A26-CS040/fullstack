@@ -106,6 +106,8 @@ Alamat API default adalah `http://localhost:3000/api`. Untuk server lain, buat f
 VITE_API_URL=https://alamat-backend-anda/api
 ```
 
+Untuk deploy frontend di Vercel, atur **Root Directory** ke `frontend` agar `frontend/vercel.json` digunakan. Setelah deploy, buka `/masuk` langsung di tab baru dan refresh untuk memastikan route React Router tidak mengembalikan 404 dari Vercel.
+
 ### 3. Masuk ke aplikasi
 
 Akun dibuat oleh `npm run db:seed`:
